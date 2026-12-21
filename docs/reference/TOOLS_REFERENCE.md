@@ -37,22 +37,21 @@ Deploys plugin assemblies to Dataverse and registers/updates plugin steps.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `-Environment` | String | Select the environment file for `Dev` (default), `QA`, or `Prod` |
+| `-Environment` | String | Choose the default profile by label. Dev (default) uses `ppds-demo-dev`, QA uses `ppds-demo-qa`, and Prod uses `ppds-demo-prod`. |
 | `-Project` | String | Specific project to deploy (deploys all if not specified) |
 | `-Force` | Switch | Pass `--clean` to remove orphans according to the registration file version |
 | `-WhatIf` | Switch | Preview changes without deploying |
 | `-Build` | Switch | Build projects before deployment |
-| `-Interactive` | Switch | Use the active PPDS profile |
-| `-Profile` | String | Use the named PPDS profile |
+| `-Profile` | String | Override the default with one profile name. Commas are rejected. The profile supplies the target environment. |
 
 ### Examples
 
 ```powershell
-# Deploy all plugins to Dev using .env.dev credentials
+# Deploy all plugins using ppds-demo-dev
 .\tools\Deploy-Plugins.ps1
 
-# Deploy with the active PPDS profile
-.\tools\Deploy-Plugins.ps1 -Interactive
+# Deploy using the environment saved in a custom profile
+.\tools\Deploy-Plugins.ps1 -Profile demo-sandbox
 
 # Deploy specific project to QA
 .\tools\Deploy-Plugins.ps1 -Environment QA -Project PPDSDemo.Plugins
@@ -238,20 +237,11 @@ See [BRANCH_PROTECTION_GUIDE.md](../guides/BRANCH_PROTECTION_GUIDE.md) for manua
 
 ## Authentication
 
-`tools/Deploy-Plugins.ps1` chooses credentials in this order.
+`Deploy-Plugins.ps1` always passes one named profile to the CLI. The environment saved in that profile is the deployment target. The script prints the environment label and profile before deploying. Create each profile with the intended environment URL as shown in Initial Setup.
 
-1. `-Profile <name>` uses the named PPDS profile, even if you also pass `-Interactive`.
-2. `-Interactive` uses the active PPDS profile. Run `ppds auth create` once before using it. For either profile option, verify the profile targets the intended environment. The profile supplies the target URL.
-3. Otherwise, `-Environment` selects a file in the repository root. Dev uses `.env.dev`, QA uses `.env.qa`, and Prod uses `.env.prod`. A missing file or required value stops deployment.
+Unset `PPDS_CLIENT_ID`, `PPDS_CLIENT_SECRET`, `PPDS_TENANT_ID`, and `PPDS_ENVIRONMENT_URL` before deployment. If any is set, the script stops before calling the CLI.
 
-| Required file entry | Variable supplied to the CLI |
-|---------------------|------------------------------|
-| `DATAVERSE_URL` | `PPDS_ENVIRONMENT_URL` |
-| `SP_APPLICATION_ID` | `PPDS_CLIENT_ID` |
-| `SP_CLIENT_SECRET` | `PPDS_CLIENT_SECRET` |
-| `SP_TENANT_ID` | `PPDS_TENANT_ID` |
-
-Use the full environment URL, such as `https://yourorg.crm.dynamics.com`. The script isolates the CLI authentication variables during deployment and restores the prior process environment afterward. See the [environment file template](../../.env.example).
+Other tools, including `Deploy-Components.ps1`, support environment files and `-Interactive`. For file-based setup, copy `.env.example` to `.env.dev` and fill in your credentials. See the [environment file template](../../.env.example).
 
 ---
 
@@ -263,9 +253,8 @@ Use the full environment URL, such as `https://yourorg.crm.dynamics.com`. The sc
 # 1. Install the PPDS CLI
 dotnet tool install --global PPDS.Cli
 
-# 2. Copy and configure environment file
-Copy-Item .env.example .env.dev
-# Edit .env.dev with your credentials
+# 2. Create the Dev profile once and sign in through the browser
+ppds auth create --name ppds-demo-dev --environment https://yourorg.crm.dynamics.com
 
 # 3. Build solution
 dotnet build src/Plugins/PPDSDemo.Plugins/PPDSDemo.Plugins.csproj -c Release
@@ -302,7 +291,8 @@ pac auth create --environment https://yourorg.crm.dynamics.com
 
 ### Do
 
-- Use `.env.{environment}` files for credentials (gitignored)
+- Verify the environment saved in the named profile before plugin deployment
+- Use gitignored `.env.{environment}` files for tools that accept them
 - Use service principals for automation
 - Use `-WhatIf` to preview changes before deploying
 - Validate connection before performing work
@@ -311,7 +301,8 @@ pac auth create --environment https://yourorg.crm.dynamics.com
 
 - Hardcode credentials in scripts
 - Commit `.env` files with secrets
-- Use `-Interactive` in CI/CD pipelines
+- Rely on the active PPDS profile for plugin deployment
+- Use `-Interactive` in CI/CD pipelines for tools that support it
 - Share service principal secrets via email or chat
 
 ---

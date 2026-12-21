@@ -139,7 +139,7 @@ public class AccountAuditPlugin : PluginBase
 2. Extract: `.\tools\Extract-PluginRegistrations.ps1`
 3. Deploy: `.\tools\Deploy-Plugins.ps1`
 
-Deploy uses `-Profile <name>` first. With `-Interactive`, run `ppds auth create` once, then deploy using the active profile. Otherwise, deploy requires the credentials in `.env.dev`, `.env.qa`, or `.env.prod` selected by `-Environment` (default `Dev`). See the [tools reference](docs/reference/TOOLS_REFERENCE.md#authentication).
+Deploy targets the environment saved in the named PPDS profile. Create the Dev profile once with `ppds auth create --name ppds-demo-dev --environment https://yourorg.crm.dynamics.com` and sign in through the browser. The default profile is `ppds-demo-dev`. Use `-Environment QA` or `-Environment Prod` for `ppds-demo-qa` or `ppds-demo-prod`, or pass `-Profile <name>` to override the default. See the [tools reference](docs/reference/TOOLS_REFERENCE.md#authentication).
 
 ## CI/CD
 
