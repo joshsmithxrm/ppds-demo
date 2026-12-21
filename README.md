@@ -31,9 +31,9 @@ This repository serves four main goals:
 
 ### For Plugin Deployment
 
-- **PPDS.Tools** (PowerShell): Deployment automation cmdlets
+- **PPDS CLI** for extracting and deploying plugin registrations
   ```powershell
-  Install-Module PPDS.Tools -Scope CurrentUser
+  dotnet tool install --global PPDS.Cli
   ```
 
 ### For Web Resources & PCF
@@ -104,9 +104,8 @@ This demo solution is part of the Power Platform Developer Suite ecosystem:
 | Repository | Purpose | Usage in this Demo |
 |------------|---------|-------------------|
 | [ppds-sdk](https://github.com/joshsmithxrm/ppds-sdk) | NuGet packages for plugin development | `PPDS.Plugins` package for step registration attributes |
-| [ppds-tools](https://github.com/joshsmithxrm/ppds-tools) | PowerShell module for Dataverse operations | Deployment scripts in `tools/` |
 | [ppds-alm](https://github.com/joshsmithxrm/ppds-alm) | CI/CD templates for GitHub Actions | Workflow examples in `.github/workflows/` |
-| [power-platform-developer-suite](https://github.com/joshsmithxrm/power-platform-developer-suite) | VS Code extension | Development experience |
+| [power-platform-developer-suite](https://github.com/joshsmithxrm/power-platform-developer-suite) | PPDS CLI and VS Code extension | Plugin extraction, deployment, and development |
 
 ## Plugin Development
 
@@ -139,6 +138,8 @@ public class AccountAuditPlugin : PluginBase
 1. Build: `dotnet build -c Release`
 2. Extract: `.\tools\Extract-PluginRegistrations.ps1`
 3. Deploy: `.\tools\Deploy-Plugins.ps1`
+
+Deploy targets the environment saved in the named PPDS profile. Create the Dev profile once with `ppds auth create --name ppds-demo-dev --environment https://yourorg.crm.dynamics.com` and sign in through the browser. The default profile is `ppds-demo-dev`. Use `-Environment QA` or `-Environment Prod` for `ppds-demo-qa` or `ppds-demo-prod`, or pass `-Profile <name>` to override the default. See the [tools reference](docs/reference/TOOLS_REFERENCE.md#authentication).
 
 ## CI/CD
 
