@@ -54,6 +54,9 @@ $configs = foreach ($name in $projects.Keys) {
         if ($assembly.types -isnot [array]) {
             throw "Missing types array for an assembly in $config. Re-extract registrations and review them before deployment."
         }
+        if ($assembly.types.Count -eq 0) {
+            throw "Empty types array for an assembly in $config. Every demo assembly must have plug-in steps."
+        }
     }
     $config
 }

@@ -31,7 +31,7 @@ dotnet tool install --global PPDS.Cli
 
 ## Deploy-Plugins.ps1
 
-Deploys plugin assemblies to Dataverse and registers/updates plugin steps.
+Deploys plugin assemblies to Dataverse and registers/updates plugin steps. Before deploying any selected project, the script checks that every assembly in the selected registration files has a non-empty `types` array.
 
 ### Parameters
 
@@ -67,7 +67,7 @@ Deploys plugin assemblies to Dataverse and registers/updates plugin steps.
 
 ## Extract-PluginRegistrations.ps1
 
-Reads the Release DLL for PPDSDemo.Plugins and the Release NuGet package for PPDSDemo.PluginPackage. Replaces `registrations.json` in each selected project with the extracted registrations for the PPDSDemo solution.
+Reads the Release DLL for PPDSDemo.Plugins and the Release NuGet package for PPDSDemo.PluginPackage. Extraction replaces a project's `registrations.json` for the PPDSDemo solution only after the CLI succeeds and every extracted assembly has a non-empty `types` array.
 
 If migrating a PPDS.Tools 1.1.0 file, save any hand edits before extraction. Re-extract, reapply those edits, and check that every assembly has a `types` array before deploy, diff, or clean. The CLI ignores the old `plugins` field. With version 1.0 or unversioned files, cleanup can remove every step of that assembly. With version 2.0 files, cleanup removes only owned images. Cleanup runs without a prompt. Preview it with `-Force -WhatIf`.
 

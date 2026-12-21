@@ -43,7 +43,27 @@ foreach ($name in $projects.Keys) {
         continue
     }
     $outputPath = Join-Path $directory 'registrations.json'
-    & $cli.Source plugins extract --input $artifact --output $outputPath --solution PPDSDemo --force
-    if ($LASTEXITCODE -ne 0) { throw "Extraction failed for $name (ppds exit code $LASTEXITCODE)." }
+    $tempPath = Join-Path $directory ([System.IO.Path]::GetRandomFileName())
+    try {
+        & $cli.Source plugins extract --input $artifact --output $tempPath --solution PPDSDemo --force
+        if ($LASTEXITCODE -ne 0) { throw "Extraction failed for $name (ppds exit code $LASTEXITCODE)." }
+
+        $registration = Get-Content -LiteralPath $tempPath -Raw | ConvertFrom-Json
+        $noSteps = "No plug-in steps were found for one or more assemblies in $name. The project may need PPDS.Plugins 3.x."
+        if ($registration.assemblies -isnot [array] -or $registration.assemblies.Count -eq 0) {
+            throw $noSteps
+        }
+        foreach ($assembly in $registration.assemblies) {
+            if ($assembly.types -isnot [array] -or $assembly.types.Count -eq 0) { throw $noSteps }
+        }
+
+        if ([System.IO.File]::Exists($outputPath)) {
+            [System.IO.File]::Replace($tempPath, $outputPath, [System.Management.Automation.Language.NullString]::Value)
+        } else {
+            [System.IO.File]::Move($tempPath, $outputPath)
+        }
+    } finally {
+        [System.IO.File]::Delete($tempPath)
+    }
     Write-Host "Extracted $outputPath"
 }
