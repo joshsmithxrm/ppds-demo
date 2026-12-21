@@ -86,7 +86,7 @@ try {
         $commonArgs += "--clean"
     }
     if ($WhatIf) {
-        $commonArgs += "--what-if"
+        $commonArgs += "--dry-run"
     }
 
     foreach ($plugin in $plugins) {

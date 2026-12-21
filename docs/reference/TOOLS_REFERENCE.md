@@ -1,15 +1,15 @@
 # Tools Reference
 
-PowerShell scripts for deploying and managing the PPDSDemo solution. These scripts wrap the **PPDS.Tools** PowerShell module for deployment automation.
+PowerShell scripts for deploying and managing the PPDSDemo solution. The two plugin scripts in `tools/` use the PPDS CLI.
 
 ---
 
 ## Prerequisites
 
-Install the PPDS.Tools module before using deployment scripts:
+Install the PPDS CLI for plugin extraction and deployment.
 
 ```powershell
-Install-Module PPDS.Tools -Scope CurrentUser
+dotnet tool install --global PPDS.Cli
 ```
 
 ---
@@ -37,12 +37,13 @@ Deploys plugin assemblies to Dataverse and registers/updates plugin steps.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `-Environment` | String | Target environment: `Dev` (default), `QA`, `Prod` |
+| `-Environment` | String | Select the environment file for `Dev` (default), `QA`, or `Prod` |
 | `-Project` | String | Specific project to deploy (deploys all if not specified) |
-| `-Force` | Switch | Remove orphaned steps not in configuration |
+| `-Force` | Switch | Pass `--clean` to remove orphans according to the registration file version |
 | `-WhatIf` | Switch | Preview changes without deploying |
 | `-Build` | Switch | Build projects before deployment |
-| `-Interactive` | Switch | Use browser-based OAuth login |
+| `-Interactive` | Switch | Use the active PPDS profile |
+| `-Profile` | String | Use the named PPDS profile |
 
 ### Examples
 
@@ -50,7 +51,7 @@ Deploys plugin assemblies to Dataverse and registers/updates plugin steps.
 # Deploy all plugins to Dev using .env.dev credentials
 .\tools\Deploy-Plugins.ps1
 
-# Deploy with browser-based login
+# Deploy with the active PPDS profile
 .\tools\Deploy-Plugins.ps1 -Interactive
 
 # Deploy specific project to QA
@@ -59,15 +60,17 @@ Deploys plugin assemblies to Dataverse and registers/updates plugin steps.
 # Preview what would be deployed
 .\tools\Deploy-Plugins.ps1 -WhatIf
 
-# Build and deploy, removing orphaned steps
-.\tools\Deploy-Plugins.ps1 -Build -Force
+# Preview cleanup before deploying with -Force
+.\tools\Deploy-Plugins.ps1 -Build -Force -WhatIf
 ```
 
 ---
 
 ## Extract-PluginRegistrations.ps1
 
-Extracts plugin step registrations from compiled assemblies using .NET reflection. Outputs `registrations.json` files used by `Deploy-Plugins.ps1`.
+Reads the Release DLL for PPDSDemo.Plugins and the Release NuGet package for PPDSDemo.PluginPackage. Replaces `registrations.json` in each selected project with the extracted registrations for the PPDSDemo solution.
+
+If migrating a PPDS.Tools 1.1.0 file, save any hand edits before extraction. Re-extract, reapply those edits, and check that every assembly has a `types` array before deploy, diff, or clean. The CLI ignores the old `plugins` field. With version 1.0 or unversioned files, cleanup can remove every step of that assembly. With version 2.0 files, cleanup removes only owned images. Cleanup runs without a prompt. Preview it with `-Force -WhatIf`.
 
 ### Parameters
 
@@ -235,38 +238,20 @@ See [BRANCH_PROTECTION_GUIDE.md](../guides/BRANCH_PROTECTION_GUIDE.md) for manua
 
 ## Authentication
 
-Scripts authenticate to Dataverse using environment files or interactive login.
+`tools/Deploy-Plugins.ps1` chooses credentials in this order.
 
-### Environment Files
+1. `-Profile <name>` uses the named PPDS profile, even if you also pass `-Interactive`.
+2. `-Interactive` uses the active PPDS profile. Run `ppds auth create` once before using it. For either profile option, verify the profile targets the intended environment. The profile supplies the target URL.
+3. Otherwise, `-Environment` selects a file in the repository root. Dev uses `.env.dev`, QA uses `.env.qa`, and Prod uses `.env.prod`. A missing file or required value stops deployment.
 
-Create `.env.{environment}` files (e.g., `.env.dev`, `.env.qa`, `.env.prod`):
+| Required file entry | Variable supplied to the CLI |
+|---------------------|------------------------------|
+| `DATAVERSE_URL` | `PPDS_ENVIRONMENT_URL` |
+| `SP_APPLICATION_ID` | `PPDS_CLIENT_ID` |
+| `SP_CLIENT_SECRET` | `PPDS_CLIENT_SECRET` |
+| `SP_TENANT_ID` | `PPDS_TENANT_ID` |
 
-```ini
-# .env.dev
-DATAVERSE_URL=https://orgXXXXX.crm.dynamics.com
-SP_TENANT_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-SP_APPLICATION_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-SP_CLIENT_SECRET=your-secret-here
-```
-
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `DATAVERSE_URL` | Environment URL | Yes |
-| `SP_TENANT_ID` | Azure AD Tenant ID | For service principal auth |
-| `SP_APPLICATION_ID` | App Registration Client ID | For service principal auth |
-| `SP_CLIENT_SECRET` | App Registration Secret | For service principal auth |
-
-See [.env.example](../../.env.example) for a complete template.
-
-### Authentication Methods
-
-```powershell
-# Service principal (from .env file) - recommended for automation
-.\tools\Deploy-Plugins.ps1 -Environment Dev
-
-# Interactive OAuth - for local development
-.\tools\Deploy-Plugins.ps1 -Interactive
-```
+Use the full environment URL, such as `https://yourorg.crm.dynamics.com`. The script isolates the CLI authentication variables during deployment and restores the prior process environment afterward. See the [environment file template](../../.env.example).
 
 ---
 
@@ -275,8 +260,8 @@ See [.env.example](../../.env.example) for a complete template.
 ### Initial Setup
 
 ```powershell
-# 1. Install PPDS.Tools
-Install-Module PPDS.Tools -Scope CurrentUser
+# 1. Install the PPDS CLI
+dotnet tool install --global PPDS.Cli
 
 # 2. Copy and configure environment file
 Copy-Item .env.example .env.dev
@@ -305,7 +290,7 @@ dotnet build src/Plugins/PPDSDemo.Plugins -c Release
 
 ```powershell
 # Ensure PAC CLI is authenticated
-pac auth create --environment https://orgXXXXX.crm.dynamics.com
+pac auth create --environment https://yourorg.crm.dynamics.com
 
 # Regenerate
 .\tools\Generate-Entities.ps1 -Entities "account;contact;ppds_newentity"
