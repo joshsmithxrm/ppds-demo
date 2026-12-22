@@ -15,8 +15,8 @@ dotnet build PPDSDemo.sln -c Release
 dotnet test PPDSDemo.sln -c Release
 ```
 
-There is no test project today. Tests run only in `pr-validate.yml` (`RUN_TESTS`, default true);
-`ci-build.yml` builds with tests off.
+`tests/PPDSDemo.PluginPackage.Tests` compiles the plug-in's source for .NET 10, so it runs without Dataverse.
+Tests run in `pr-validate.yml` (`RUN_TESTS`, default true); `ci-build.yml` builds with tests off.
 
 ## Branches
 
@@ -39,9 +39,9 @@ There is no test project today. Tests run only in `pr-validate.yml` (`RUN_TESTS`
 - Plugin DLLs and `.nupkg` files under `solutions/**/PluginAssemblies` and `solutions/**/pluginpackages`
   are gitignored; CI builds and copies them in before packing.
 - Each plug-in project's `registrations.json` comes from `tools/Extract-PluginRegistrations.ps1` and the
-  `[PluginStep]` attributes. Change the attributes, then re-extract. For `PPDSDemo.PluginPackage`, run
-  `ppds plugins extract` with `--reference-dir bin/Release/net462` until
-  joshsmithxrm/power-platform-developer-suite#2290 is fixed.
+  `[PluginStep]` attributes. Change the attributes, then re-extract.
+- `tools/Setup-Demo.ps1` sets up an environment and puts it back to its starting point. It deletes every store.
+  Files in `data/` are written by `tools/Build-DemoData.cs`; do not hand-edit them.
 - Never commit credentials. `.env.*`, `.mcp.json` and `appsettings.Development.json` are gitignored;
   copy `.env.example` or `.mcp.example.json`. The console app uses user secrets
   (id `ppds-dataverse-demo`).

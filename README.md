@@ -16,18 +16,20 @@ It is not a starter template or an Azure sample.
 
 ## Where the project is today
 
-The project is being rebuilt around a store locator: State, City and ZIP Code tables, a Store Location table, one plug-in and one form. The Store Location parts and the demonstrations are not here yet. Until they are, the repository still holds some older samples that they will replace.
+The project is being rebuilt around a store locator: State, City and ZIP Code tables, a Store Location table, one plug-in and one form. The plug-in, the data and the setup script are here. The Store Location table, its form and the demonstrations are not here yet. Until they are, the repository still holds some older samples that they will replace.
 
 | Path | Contents | Future |
 |------|----------|--------|
 | `solutions/PPDSDemo/` | Unpacked solution: State, City and ZIP Code tables, Demo Record table, plug-in steps | Stays; Demo Record is replaced by Store Location |
-| `src/PluginPackages/PPDSDemo.PluginPackage/` | Plug-in package (NuGet) | Stays; its plug-in moves to Store Location |
+| `src/PluginPackages/PPDSDemo.PluginPackage/` | Plug-in package: fills in a store's city and state from its ZIP code | Stays |
+| `tests/` | Tests for the plug-in | Stays |
+| `data/` | ZIP codes and stores, some with a planted wrong address | Stays |
 | `src/Plugins/PPDSDemo.Plugins/` | Classic plug-in assembly on Account and Contact | Replaced |
 | `src/Console/PPDS.Dataverse.Demo/` | Console app that uses the PPDS .NET packages | Replaced by the SDK demonstration |
 | `src/Shared/PPDSDemo.Entities/` | Generated early-bound classes | Stays, cut to the tables in use |
 | `src/WebResources/` | Account form script | Replaced |
 | `notebooks/`, `scratchpad/`, `scripts/` | Older data samples | Replaced |
-| `tools/` | Extract and deploy plug-in registrations, generate classes | Stays |
+| `tools/` | Set up and reset the demo, extract and deploy plug-in registrations, generate classes | Stays |
 
 ## Build
 
@@ -56,7 +58,13 @@ ppds auth create --name ppds-demo-dev --environment https://yourorg.crm.dynamics
 
 If the environment already has an older `PPDSDemo.Plugins` assembly with `ProcessAccountPlugin`, remove that plug-in type first. This source no longer contains it, and Dataverse is expected to refuse an update that drops a registered type.
 
-Extracting `PPDSDemo.PluginPackage` with the script fails until [power-platform-developer-suite#2290](https://github.com/joshsmithxrm/power-platform-developer-suite/issues/2290) is fixed.
+## Set up or reset the demo
+
+```powershell
+./tools/Setup-Demo.ps1 -ProfileName ppds-demo-dev -Environment https://yourorg.crm.dynamics.com
+```
+
+The script deploys the store plug-in, loads the ZIP codes if they are missing, and replaces all stores with the ones in `data/stores.csv`. It needs the Store Location table, which the solution in this repository doesn't have yet. It never asks a question or opens a sign-in page, so sign in first.
 
 ## Workflows
 
