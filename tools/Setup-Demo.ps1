@@ -3,7 +3,7 @@
     Sets up the demo in a Dataverse environment, or puts it back to its starting point.
 .DESCRIPTION
     Runs the same steps every time, so it can be repeated safely:
-      1. Imports the solution, when -SolutionZip is given (needed once, in an empty environment).
+      1. Imports the solution and publishes it, when -SolutionZip is given (needed once, in an empty environment).
       2. Builds the plug-in package from this source and deploys it.
       3. Turns on plug-in trace logging for errors, when it is off, so that a refused store leaves a trace.
       4. Loads the states, cities and ZIP codes, when their counts are wrong.
@@ -69,6 +69,8 @@ function Wait-ForStoreKey {
 if ($SolutionZip) {
     Write-Host 'Importing the solution'
     Invoke-Ppds solutions import $SolutionZip
+    # An unmanaged import leaves its forms, views and app as drafts.
+    Invoke-Ppds publish --all
 }
 
 Write-Host 'Deploying the plug-in'
