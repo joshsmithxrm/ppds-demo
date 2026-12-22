@@ -14,24 +14,23 @@ It is not a starter template or an Azure sample.
 | Migrate | Move the project's data with its relationships intact |
 | Develop with the SDK | A C# program that signs in as an application and loads a file into Dataverse |
 
-## Where the project is today
+## What is in it
 
-The project is being rebuilt around a store locator: State, City and ZIP Code tables, a Store Location table, one plug-in and one form. The Store Location parts and the demonstrations are not here yet. Until they are, the repository still holds some older samples that they will replace.
+A company keeps a list of store locations, and each address must agree with its ZIP code. Of the 200 stores, 12 have a wrong city or state on purpose, so every demonstration has a known right answer.
 
-| Path | Contents | Future |
-|------|----------|--------|
-| `solutions/PPDSDemo/` | Unpacked solution: State, City and ZIP Code tables, Demo Record table, plug-in steps | Stays; Demo Record is replaced by Store Location |
-| `src/PluginPackages/PPDSDemo.PluginPackage/` | Plug-in package (NuGet) | Stays; its plug-in moves to Store Location |
-| `src/Plugins/PPDSDemo.Plugins/` | Classic plug-in assembly on Account and Contact | Replaced |
-| `src/Console/PPDS.Dataverse.Demo/` | Console app that uses the PPDS .NET packages | Replaced by the SDK demonstration |
-| `src/Shared/PPDSDemo.Entities/` | Generated early-bound classes | Stays, cut to the tables in use |
-| `src/WebResources/` | Account form script | Replaced |
-| `notebooks/`, `scratchpad/`, `scripts/` | Older data samples | Replaced |
-| `tools/` | Extract and deploy plug-in registrations, generate classes | Stays |
+| Path | Contents |
+|------|----------|
+| `solutions/PPDSDemo/` | Unpacked solution: State, City, ZIP Code and Store Location tables, an app that shows the stores, and the plug-in's steps |
+| `src/PluginPackages/PPDSDemo.PluginPackage/` | Plug-in package: fills in a store's city and state from its ZIP code, and refuses a ZIP code that doesn't exist |
+| `tests/` | Tests for the plug-in |
+| `data/` | The ZIP codes, the stores and the list of wrong ones |
+| `notebooks/` | A notebook for VS Code that finds the stores with a wrong address |
+| `tools/` | Set up and reset the demo, extract, check and deploy the plug-in registrations |
+| `src/Console/PPDS.Dataverse.Demo/`, `scratchpad/`, `docs/guides/` | An older console app and its guide. A small program for the SDK demonstration will replace them |
 
 ## Build
 
-You need the [.NET SDK](https://dotnet.microsoft.com/download) 10. The plug-in projects target .NET Framework 4.6.2 and also build on Linux and macOS.
+You need the [.NET SDK](https://dotnet.microsoft.com/download) 10. The plug-in targets .NET Framework 4.6.2 and also builds on Linux and macOS.
 
 ```bash
 git clone https://github.com/joshsmithxrm/ppds-demo.git
@@ -39,30 +38,72 @@ cd ppds-demo
 dotnet build PPDSDemo.sln -c Release
 ```
 
-## Register the plug-ins
+`global.json` selects SDK 10 even when a newer one is installed. With SDK 11 the build leaves the plug-in out of its own package.
 
-Each plug-in declares its steps in code with `[PluginStep]` and `[PluginImage]` from the [PPDS.Plugins](https://www.nuget.org/packages/PPDS.Plugins) package. The PPDS CLI reads those attributes into a `registrations.json` file, which is committed, and deploys from that file.
+## Set up the demo the first time
 
-The scripts need PowerShell and the CLI (`dotnet tool install --global PPDS.Cli`). Use a development environment that you can change freely: the current plug-ins run on Account and Contact.
+You need:
+
+- a development environment that you can change freely. The solution needs Microsoft's default app icon, from the solution `AppModuleWebResources` 2.5 or later
+- [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)
+- the [Power Platform CLI](https://aka.ms/PowerPlatformCLI) (`pac`), to pack the solution
+- the PPDS CLI (`ppds`) 2.0 or later
+
+Until `ppds` 2.0 is released, build it from the `main` branch of PPDS. That needs [.NET SDK](https://dotnet.microsoft.com/download/dotnet/10.0) 10.0.115 or a later 10.0.1xx. A higher band, such as 10.0.4xx, builds this demo but not `ppds`. Clone PPDS next to this repository and run its script from its own folder, so that the right SDK is used. The script replaces a `ppds` that is already installed.
 
 ```powershell
-# Once: create the profile and sign in through the browser
-ppds auth create --name ppds-demo-dev --environment https://yourorg.crm.dynamics.com
-
-./tools/Extract-PluginRegistrations.ps1 -Project PPDSDemo.Plugins -Build
-./tools/Deploy-Plugins.ps1 -Project PPDSDemo.Plugins -WhatIf   # preview
-./tools/Deploy-Plugins.ps1 -Project PPDSDemo.Plugins
+git clone https://github.com/joshsmithxrm/power-platform-developer-suite.git ../power-platform-developer-suite
+Push-Location ../power-platform-developer-suite
+./scripts/Install-LocalCli.ps1
+Pop-Location
+ppds --version
 ```
 
-If the environment already has an older `PPDSDemo.Plugins` assembly with `ProcessAccountPlugin`, remove that plug-in type first. This source no longer contains it, and Dataverse is expected to refuse an update that drops a registered type.
+Sign in, pack the solution with its plug-in, and run the setup script:
 
-Extracting `PPDSDemo.PluginPackage` with the script fails until [power-platform-developer-suite#2290](https://github.com/joshsmithxrm/power-platform-developer-suite/issues/2290) is fixed.
+```powershell
+ppds auth create --name ppds-demo-dev --environment https://yourorg.crm.dynamics.com
+
+dotnet build PPDSDemo.sln -c Release
+$package = 'solutions/PPDSDemo/src/pluginpackages/ppds_PPDSDemo.PluginPackage/package'
+New-Item $package -ItemType Directory -Force
+Copy-Item src/PluginPackages/PPDSDemo.PluginPackage/bin/Release/ppds_PPDSDemo.PluginPackage.1.0.0.nupkg $package/ppds_PPDSDemo.PluginPackage.nupkg
+pac solution pack --zipfile PPDSDemo.zip --folder solutions/PPDSDemo/src --packagetype Unmanaged
+
+./tools/Setup-Demo.ps1 -ProfileName ppds-demo-dev -Environment https://yourorg.crm.dynamics.com -SolutionZip PPDSDemo.zip
+```
+
+This took five and a half minutes in an environment that held nothing of the demo. The script imports the solution, deploys the plug-in, and loads the ZIP codes and the stores. It never opens a sign-in page and never asks a question.
+
+Two things it does reach the whole environment: it publishes all unpublished changes after the import, and it turns on plug-in trace logging for errors if that is off.
+
+## Reset the demo
+
+Run the script again without the solution, as often as you like:
+
+```powershell
+./tools/Setup-Demo.ps1 -ProfileName ppds-demo-dev -Environment https://yourorg.crm.dynamics.com
+```
+
+It replaces all stores with the ones in `data/stores.csv` and checks that exactly the 12 stores in `data/wrong-stores.csv` have a wrong address. It loads the ZIP codes again only when rows are missing or that check fails.
+
+The demonstrations read the trace of a refused store. A trace appears about 15 to 30 seconds after the error, so wait half a minute before you list traces.
+
+## Change the plug-in
+
+The plug-in declares its steps in code with `[PluginStep]` from the [PPDS.Plugins](https://www.nuget.org/packages/PPDS.Plugins) package. The CLI reads them into `registrations.json`, which is committed, and deploys from that file. The pull request check fails when the two don't match.
+
+```powershell
+./tools/Extract-PluginRegistrations.ps1 -Build
+./tools/Deploy-Plugins.ps1 -Profile ppds-demo-dev -WhatIf   # preview
+./tools/Deploy-Plugins.ps1 -Profile ppds-demo-dev
+```
 
 ## Workflows
 
 | Workflow | Runs |
 |----------|------|
-| `pr-validate.yml` | On every pull request. Builds the code and packs the solution when either changed |
+| `pr-validate.yml` | On every pull request. Builds and tests the code, checks that `registrations.json` matches it, and packs the solution, when either changed |
 | `codeql.yml` | Security scan on code changes and weekly |
 | `ci-build.yml` | By hand. Builds and packs the solution, and deploys nothing |
 | `ci-export.yml`, `cd-qa.yml`, `cd-prod.yml` | Never. They are turned off in GitHub Actions |

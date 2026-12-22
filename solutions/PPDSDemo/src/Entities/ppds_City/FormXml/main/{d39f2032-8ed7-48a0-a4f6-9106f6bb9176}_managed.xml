@@ -22,7 +22,7 @@
                     <row>
                       <cell id="{6517c83b-24c4-42d8-814d-e737fbb7c2c8}">
                         <labels>
-                          <label description="" languagecode="1033" />
+                          <label description="Name" languagecode="1033" />
                         </labels>
                         <control id="ppds_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="ppds_name" />
                       </cell>
@@ -30,7 +30,7 @@
                     <row>
                       <cell id="{92249c90-40f0-4b2d-a1f3-2538fc2fa013}">
                         <labels>
-                          <label description="" languagecode="1033" />
+                          <label description="Owner" languagecode="1033" />
                         </labels>
                         <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
                       </cell>

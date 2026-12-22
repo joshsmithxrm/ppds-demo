@@ -12,7 +12,8 @@
 #   The workflow runs on every PR so the required "Validation Status" check
 #   always reports. The 'changes' job diffs the PR against its base; the
 #   build and solution jobs run only when a relevant path changed:
-#     solutions/PPDSDemo/src/**, src/**, *.sln, **/*.csproj, .github/**, tools/**
+#     solutions/PPDSDemo/src/**, src/**, tests/**, *.sln, global.json,
+#     **/*.csproj, .github/**, tools/**
 #   Branch policy and dependency review run on every PR. A PR that touches
 #   only other files (docs, README, CLAUDE.md, .claude/**) skips the build
 #   and solution jobs and "Validation Status" passes.
@@ -21,6 +22,8 @@
 # Validation checks:
 #   - .NET code builds successfully (plugins, etc.)
 #   - Unit tests pass (if present)
+#   - registrations.json matches the plug-in's attributes
+#   - The plug-in package and both packed solutions contain the plug-in
 #   - Managed solution can be packed from source
 #   - Unmanaged solution can be packed from source
 #   - (Optional) Solution Checker quality analysis
@@ -126,10 +129,9 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          # Same paths the pull_request 'paths:' filter used to list:
-          #   solutions/PPDSDemo/src/**  src/**  .github/**  tools/**
-          #   *.sln (repository root only)   **/*.csproj (anywhere)
-          RELEVANT_PATHS: '^(solutions/PPDSDemo/src/|src/|\.github/|tools/)|^[^/]+\.sln$|\.csproj$'
+          #   solutions/PPDSDemo/src/**  src/**  tests/**  .github/**  tools/**
+          #   *.sln, global.json (repository root only)   **/*.csproj (anywhere)
+          RELEVANT_PATHS: '^(solutions/PPDSDemo/src/|src/|tests/|\.github/|tools/)|^[^/]+\.sln$|^global\.json$|\.csproj$'
         run: |
           if [ "$EVENT_NAME" != "pull_request" ]; then
             echo "Not a pull request ($EVENT_NAME) - running all validation jobs"
@@ -264,6 +266,13 @@ jobs:
             echo "has-solution=false" >> $GITHUB_OUTPUT
           fi
 
+      # The build action installs .NET 8 only. global.json asks for SDK 10.
+      - name: Setup .NET SDK
+        if: steps.detect.outputs.has-solution == 'true'
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.x'
+
       - name: Build .NET solution
         id: build
         if: steps.detect.outputs.has-solution == 'true'
@@ -272,6 +281,15 @@ jobs:
           solution-path: ${{ steps.detect.outputs.solution-path }}
           configuration: Release
           run-tests: ${{ env.RUN_TESTS }}
+
+      - name: Check that registrations.json matches the plug-in's attributes
+        if: steps.detect.outputs.has-solution == 'true'
+        shell: pwsh
+        run: |
+          dotnet tool install PPDS.Cli --version 1.4.2 --tool-path "$env:RUNNER_TEMP/ppds"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:PATH = "$env:RUNNER_TEMP/ppds" + [IO.Path]::PathSeparator + $env:PATH
+          ./tools/Test-PluginRegistrations.ps1
 
       - name: Skip notification
         if: steps.detect.outputs.has-solution != 'true'
@@ -369,6 +387,18 @@ jobs:
 
           MANAGED_SIZE=$(stat -c%s "$MANAGED_PATH" 2>/dev/null || stat -f%z "$MANAGED_PATH")
           UNMANAGED_SIZE=$(stat -c%s "$UNMANAGED_PATH" 2>/dev/null || stat -f%z "$UNMANAGED_PATH")
+
+          # Packing succeeds without the plug-in, and with a plug-in package that is empty.
+          if [ "$BUILD_CODE" != "false" ]; then
+            for SOLUTION in "$MANAGED_PATH" "$UNMANAGED_PATH"; do
+              rm -f "$RUNNER_TEMP/plugin.nupkg"
+              unzip -p "$SOLUTION" "pluginpackages/*.nupkg" > "$RUNNER_TEMP/plugin.nupkg" || true
+              if ! unzip -l "$RUNNER_TEMP/plugin.nupkg" "lib/net462/PPDSDemo.PluginPackage.dll" > /dev/null 2>&1; then
+                echo "::error::$SOLUTION does not contain the plug-in PPDSDemo.PluginPackage.dll"
+                exit 1
+              fi
+            done
+          fi
 
           echo "Managed solution size: $MANAGED_SIZE bytes"
           echo "Unmanaged solution size: $UNMANAGED_SIZE bytes"

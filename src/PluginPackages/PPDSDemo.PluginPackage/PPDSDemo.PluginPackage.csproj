@@ -22,19 +22,19 @@
     <Version>$(FileVersion)</Version>
     <Authors>Power Platform Developer Suite Demo</Authors>
     <Company>Power Platform Developer Suite Demo</Company>
-    <Description>Modern plugin package demonstrating NuGet dependency support for Dataverse plugins</Description>
+    <Description>Fills in the city and state of a store from its ZIP code</Description>
+    <!--
+      NU5128 here means that the package holds no plug-in. .NET SDK 11 causes it: it packs in the same project
+      instance in which Microsoft.PowerApps.MSBuild.Plugin has just set IncludeBuildOutput to false. That is why
+      global.json asks for SDK 10. "dotnet pack" gives the same empty package with SDK 10, so use "dotnet build".
+    -->
+    <WarningsAsErrors>$(WarningsAsErrors);NU5128</WarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" Version="9.0.2.*" PrivateAssets="All" />
     <PackageReference Include="Microsoft.PowerApps.MSBuild.Plugin" Version="1.*" PrivateAssets="All" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.*" PrivateAssets="All" />
-    <!-- Example NuGet dependency - this is what makes plugin packages special -->
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\Shared\PPDSDemo.Entities\PPDSDemo.Entities.csproj" />
   </ItemGroup>
 
   <ItemGroup>

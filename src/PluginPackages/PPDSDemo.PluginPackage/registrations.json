@@ -1,38 +1,41 @@
 {
   "$schema": "https://raw.githubusercontent.com/joshsmithxrm/power-platform-developer-suite/main/schemas/v1/plugin-registration.schema.json",
   "version": "1.0",
-  "generatedAt": "2026-12-22T01:26:11Z",
+  "generatedAt": "2026-12-22T05:38:27Z",
   "assemblies": [
     {
       "name": "PPDSDemo.PluginPackage",
       "type": "Nuget",
       "packagePath": "bin/Release/ppds_PPDSDemo.PluginPackage.1.0.0.nupkg",
-      "packageContentSha256": "0b4ecdb12511c24c3b4bd9dd69b49cec7d2f9e63b835a818b712a8f5d1bafdb2",
+      "packageContentSha256": "3b88471bbe5ef3f01f3a4004530abe482ff75408c9f6cac9f1d469e657443eef",
       "solution": "PPDSDemo",
       "allTypeNames": [
-        "PPDSDemo.PluginPackage.AccountAuditLogPlugin"
+        "PPDSDemo.PluginPackage.StoreAddressPlugin"
       ],
       "types": [
         {
-          "typeName": "PPDSDemo.PluginPackage.AccountAuditLogPlugin",
+          "typeName": "PPDSDemo.PluginPackage.StoreAddressPlugin",
           "steps": [
             {
-              "name": "AccountAuditLogPlugin: Update of account",
-              "message": "Update",
-              "entity": "account",
-              "stage": "PostOperation",
-              "mode": "Asynchronous",
+              "name": "StoreAddressPlugin: Create of ppds_storelocation",
+              "message": "Create",
+              "entity": "ppds_storelocation",
+              "stage": "PreOperation",
+              "mode": "Synchronous",
               "executionOrder": 1,
-              "filteringAttributes": "name,telephone1,revenue",
               "enabled": true,
-              "images": [
-                {
-                  "name": "PreImage",
-                  "imageType": "PreImage",
-                  "attributes": "name,telephone1,revenue",
-                  "entityAlias": "PreImage"
-                }
-              ]
+              "images": []
+            },
+            {
+              "name": "StoreAddressPlugin: Update of ppds_storelocation",
+              "message": "Update",
+              "entity": "ppds_storelocation",
+              "stage": "PreOperation",
+              "mode": "Synchronous",
+              "executionOrder": 1,
+              "filteringAttributes": "ppds_zip",
+              "enabled": true,
+              "images": []
             }
           ]
         }

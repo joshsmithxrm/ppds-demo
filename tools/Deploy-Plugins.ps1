@@ -8,7 +8,7 @@
 param(
     [ValidateSet('Dev', 'QA', 'Prod')]
     [string]$Environment = 'Dev',
-    [ValidateSet('PPDSDemo.Plugins', 'PPDSDemo.PluginPackage')]
+    [ValidateSet('PPDSDemo.PluginPackage')]
     [string]$Project,
     [switch]$Force,
     [switch]$Build,
@@ -29,7 +29,6 @@ if (-not $cli) {
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $projects = [ordered]@{
-    'PPDSDemo.Plugins' = 'src/Plugins/PPDSDemo.Plugins'
     'PPDSDemo.PluginPackage' = 'src/PluginPackages/PPDSDemo.PluginPackage'
 }
 

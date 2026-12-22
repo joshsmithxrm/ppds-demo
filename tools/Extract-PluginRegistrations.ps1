@@ -5,7 +5,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('PPDSDemo.Plugins', 'PPDSDemo.PluginPackage')]
+    [ValidateSet('PPDSDemo.PluginPackage')]
     [string]$Project,
     [switch]$Build
 )
@@ -23,7 +23,6 @@ if ($Build) {
 }
 
 $projects = [ordered]@{
-    'PPDSDemo.Plugins' = 'src/Plugins/PPDSDemo.Plugins'
     'PPDSDemo.PluginPackage' = 'src/PluginPackages/PPDSDemo.PluginPackage'
 }
 
@@ -31,13 +30,9 @@ foreach ($name in $projects.Keys) {
     if ($Project -and $name -ne $Project) { continue }
     $directory = Join-Path $repoRoot $projects[$name]
     $release = Join-Path $directory 'bin/Release'
-    if ($name -eq 'PPDSDemo.PluginPackage') {
-        $artifact = Get-ChildItem -Path "$release/*.nupkg" -File -ErrorAction SilentlyContinue |
-            Where-Object Name -NotLike '*.symbols.nupkg' |
-            Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
-    } else {
-        $artifact = Join-Path $release "net462/$name.dll"
-    }
+    $artifact = Get-ChildItem -Path "$release/*.nupkg" -File -ErrorAction SilentlyContinue |
+        Where-Object Name -NotLike '*.symbols.nupkg' |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
     if (-not $artifact -or -not (Test-Path -LiteralPath $artifact -PathType Leaf)) {
         Write-Warning "Skipping $name. Release artifact missing. Build the project first."
         continue
