@@ -12,7 +12,7 @@ $package = Join-Path (Split-Path -Parent $PSScriptRoot) 'src/PluginPackages/PPDS
 $committed = Join-Path $package 'registrations.json'
 $extracted = Join-Path $package 'bin/Release/registrations.check.json'
 
-ppds plugins extract --input (Join-Path $package 'bin/Release/ppds_PPDSDemo.PluginPackage.1.0.0.nupkg') --output $extracted --solution PPDSDemo
+ppds plugins extract --input (Join-Path $package 'bin/Release/ppds_PPDSDemo.PluginPackage.1.0.0.nupkg') --output $extracted --solution PPDSDemo --force
 if ($LASTEXITCODE -ne 0) { throw "'ppds plugins extract' failed with exit code $LASTEXITCODE." }
 
 function Get-Registration([string]$Path) {
