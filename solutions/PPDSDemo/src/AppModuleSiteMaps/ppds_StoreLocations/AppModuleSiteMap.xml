@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<AppModuleSiteMap xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SiteMapUniqueName>ppds_StoreLocations</SiteMapUniqueName>
+  <EnableCollapsibleGroups>False</EnableCollapsibleGroups>
+  <ShowHome>True</ShowHome>
+  <ShowPinned>True</ShowPinned>
+  <ShowRecents>True</ShowRecents>
+  <SiteMap>
+    <Area Id="Stores" Title="Stores">
+      <Group Id="Stores" Title="Stores">
+        <SubArea Id="subarea_df6695fb5d2d4a3ab3eb5d7da40947ec" Entity="ppds_storelocation" Title="Store Location" />
+      </Group>
+    </Area>
+  </SiteMap>
+</AppModuleSiteMap>

@@ -5,12 +5,13 @@
     Runs the same steps every time, so it can be repeated safely:
       1. Imports the solution, when -SolutionZip is given (needed once, in an empty environment).
       2. Builds the plug-in package from this source and deploys it.
-      3. Loads the states, cities and ZIP codes, when their counts are wrong.
-      4. Deletes all stores and loads data/stores.csv, with its wrong addresses.
-      5. Checks the counts.
+      3. Turns on plug-in trace logging for errors, when it is off, so that a refused store leaves a trace.
+      4. Loads the states, cities and ZIP codes, when their counts are wrong.
+      5. Deletes all stores and loads data/stores.csv, with its wrong addresses.
+      6. Checks the counts.
 
     It never opens a sign-in page and never asks a question: it stops with an error instead.
-    It deletes every row of ppds_storelocation. It changes no other data.
+    It deletes every row of ppds_storelocation. It changes no other data. Trace logging is a setting of the whole environment.
 .EXAMPLE
     ./tools/Setup-Demo.ps1 -ProfileName my-dev -Environment https://yourorg.crm.dynamics.com
 #>
@@ -79,6 +80,12 @@ $registrations = Join-Path $package 'bin/Release/registrations.json'
 ppds plugins extract --input $nupkg --output $registrations --solution PPDSDemo
 if ($LASTEXITCODE -ne 0) { throw "'ppds plugins extract' failed with exit code $LASTEXITCODE." }
 Invoke-Ppds plugins deploy --config $registrations
+
+$tracing = (Invoke-Ppds plugin-traces settings get --output-format Json | ConvertFrom-Json).data.setting
+if ($tracing -notin 'exception', 'all') {
+    Write-Host 'Turning on plug-in trace logging for errors'
+    Invoke-Ppds plugin-traces settings set exception
+}
 
 $zipData = [ordered]@{ ppds_state = 51; ppds_city = 30076; ppds_zipcode = 42366 }
 if (Get-WrongCounts $zipData) {

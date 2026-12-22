@@ -1,0 +1,87 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{f0c9ab30-0881-4801-86a0-0338e1249156}</formid>
+    <IntroducedVersion>2.0.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{95c36c56-a7a8-4a4d-824e-ff040c988978}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{87d10845-10bb-46d5-85cf-4c54ef893daf}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{75215545-98a5-41e9-83c6-b384fd5b911a}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="ppds_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="ppds_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{44cb9f00-0923-4052-bed4-1180df00f373}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{b47fbdef-ded5-4931-a00d-3af67a89c819}" showlabel="1" locklevel="0">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="ppds_storenumber" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="ppds_storenumber" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{117bf0b9-5a8e-4462-9e69-8b0c84a477b2}" showlabel="1" locklevel="0">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="ppds_zip" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="ppds_zip" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{0fb9f492-aefd-4b90-960a-e486eea65a8d}" showlabel="1" locklevel="0">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="ppds_city" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="ppds_city" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{314481d6-c5d7-4254-bbe5-7e77edd4fecb}" showlabel="1" locklevel="0">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                        <control id="ppds_state" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="ppds_state" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>
