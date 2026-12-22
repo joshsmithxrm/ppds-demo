@@ -440,6 +440,7 @@ settings.local.json
 # Power Platform solution exports (zip files are build artifacts)
 solutions/exports/
 *.zip
+!data/zip-codes.zip
 
 # Plugin binaries in solution folder (built and copied during CI, not committed)
 # The metadata XML files ARE committed, but binaries are built fresh each time
