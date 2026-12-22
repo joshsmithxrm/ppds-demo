@@ -47,11 +47,16 @@ You need:
 - a development environment that you can change freely. Importing the solution into a second environment has not been tested yet. It depends on Microsoft's default app icon, from the solution `AppModuleWebResources` 2.5 or later
 - [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)
 - the [Power Platform CLI](https://aka.ms/PowerPlatformCLI) (`pac`), to pack the solution
-- the PPDS CLI (`ppds`) 2.0 or later. Until 2.0 is released, build it from the `main` branch. This replaces a `ppds` that is already installed:
+- the PPDS CLI (`ppds`) 2.0 or later
+
+Until `ppds` 2.0 is released, build it from the `main` branch of PPDS. That needs [.NET SDK](https://dotnet.microsoft.com/download/dotnet/10.0) 10.0.115 or a later 10.0.1xx. A higher band, such as 10.0.4xx, builds this demo but not `ppds`. Clone PPDS next to this repository and run its script from its own folder, so that the right SDK is used. The script replaces a `ppds` that is already installed.
 
 ```powershell
-git clone https://github.com/joshsmithxrm/power-platform-developer-suite.git
-./power-platform-developer-suite/scripts/Install-LocalCli.ps1
+git clone https://github.com/joshsmithxrm/power-platform-developer-suite.git ../power-platform-developer-suite
+Push-Location ../power-platform-developer-suite
+./scripts/Install-LocalCli.ps1
+Pop-Location
+ppds --version
 ```
 
 Sign in, pack the solution with its plug-in, and run the setup script:

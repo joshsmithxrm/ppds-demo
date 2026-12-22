@@ -285,10 +285,9 @@ jobs:
       - name: Check that registrations.json matches the plug-in's attributes
         if: steps.detect.outputs.has-solution == 'true'
         shell: pwsh
-        env:
-          DOTNET_ROLL_FORWARD: LatestMajor
         run: |
           dotnet tool install PPDS.Cli --version 1.4.2 --tool-path "$env:RUNNER_TEMP/ppds"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:PATH = "$env:RUNNER_TEMP/ppds" + [IO.Path]::PathSeparator + $env:PATH
           ./tools/Test-PluginRegistrations.ps1
 
