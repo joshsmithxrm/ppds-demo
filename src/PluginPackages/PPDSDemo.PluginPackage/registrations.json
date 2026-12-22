@@ -1,12 +1,13 @@
 {
-  "$schema": "https://raw.githubusercontent.com/joshsmithxrm/ppds-sdk/main/schemas/plugin-registration.schema.json",
+  "$schema": "https://raw.githubusercontent.com/joshsmithxrm/power-platform-developer-suite/main/schemas/v1/plugin-registration.schema.json",
   "version": "1.0",
-  "generatedAt": "2026-01-01T20:00:41Z",
+  "generatedAt": "2026-12-22T01:26:11Z",
   "assemblies": [
     {
       "name": "PPDSDemo.PluginPackage",
       "type": "Nuget",
-      "packagePath": "bin/Debug/ppds_PPDSDemo.PluginPackage.1.0.0.nupkg",
+      "packagePath": "bin/Release/ppds_PPDSDemo.PluginPackage.1.0.0.nupkg",
+      "packageContentSha256": "0b4ecdb12511c24c3b4bd9dd69b49cec7d2f9e63b835a818b712a8f5d1bafdb2",
       "solution": "PPDSDemo",
       "allTypeNames": [
         "PPDSDemo.PluginPackage.AccountAuditLogPlugin"
@@ -23,6 +24,7 @@
               "mode": "Asynchronous",
               "executionOrder": 1,
               "filteringAttributes": "name,telephone1,revenue",
+              "enabled": true,
               "images": [
                 {
                   "name": "PreImage",

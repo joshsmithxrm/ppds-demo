@@ -1,17 +1,16 @@
 {
-  "$schema": "https://raw.githubusercontent.com/joshsmithxrm/ppds-sdk/main/schemas/plugin-registration.schema.json",
+  "$schema": "https://raw.githubusercontent.com/joshsmithxrm/power-platform-developer-suite/main/schemas/v1/plugin-registration.schema.json",
   "version": "1.0",
-  "generatedAt": "2026-01-01T20:00:41Z",
+  "generatedAt": "2026-12-22T01:26:10Z",
   "assemblies": [
     {
       "name": "PPDSDemo.Plugins",
       "type": "Assembly",
-      "path": "bin/Debug/net462/PPDSDemo.Plugins.dll",
+      "path": "bin/Release/net462/PPDSDemo.Plugins.dll",
       "solution": "PPDSDemo",
       "allTypeNames": [
         "PPDSDemo.Plugins.Plugins.AccountPreCreatePlugin",
-        "PPDSDemo.Plugins.Plugins.ContactPostUpdatePlugin",
-        "PPDSDemo.Plugins.Plugins.ProcessAccountPlugin"
+        "PPDSDemo.Plugins.Plugins.ContactPostUpdatePlugin"
       ],
       "types": [
         {
@@ -24,6 +23,7 @@
               "stage": "PreOperation",
               "mode": "Synchronous",
               "executionOrder": 1,
+              "enabled": true,
               "images": []
             }
           ]
@@ -39,6 +39,7 @@
               "mode": "Asynchronous",
               "executionOrder": 1,
               "filteringAttributes": "emailaddress1,jobtitle,telephone1",
+              "enabled": true,
               "images": [
                 {
                   "name": "PreImage",
@@ -47,20 +48,6 @@
                   "entityAlias": "PreImage"
                 }
               ]
-            }
-          ]
-        },
-        {
-          "typeName": "PPDSDemo.Plugins.Plugins.ProcessAccountPlugin",
-          "steps": [
-            {
-              "name": "ProcessAccountPlugin: ppds_ProcessAccount of ",
-              "message": "ppds_ProcessAccount",
-              "entity": "",
-              "stage": "MainOperation",
-              "mode": "Synchronous",
-              "executionOrder": 1,
-              "images": []
             }
           ]
         }

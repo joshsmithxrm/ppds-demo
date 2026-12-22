@@ -7,9 +7,9 @@
 #   - Debuggable artifacts (download and inspect the .zip)
 #   - Consistent deployments (same artifact to QA and Prod)
 #
-# Triggers:
-#   - Push to develop branch (with solution changes)
-#   - Manual workflow dispatch
+# Trigger:
+#   - Manual workflow dispatch only. Nothing deploys automatically: the QA and
+#     Production deployment workflows are turned off in GitHub Actions.
 #
 # Outputs:
 #   - Managed solution .zip as artifact
@@ -20,14 +20,6 @@
 name: 'CI: Build Solution'
 
 on:
-  push:
-    branches:
-      - develop
-    paths:
-      - 'solutions/PPDSDemo/src/**'
-      - 'src/Plugins/**'
-      - 'src/PluginPackages/**'
-
   workflow_dispatch:
     inputs:
       solution_name:
@@ -251,5 +243,4 @@ jobs:
           
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "### Next Steps" >> $GITHUB_STEP_SUMMARY
-          echo "This artifact will be automatically deployed to QA." >> $GITHUB_STEP_SUMMARY
-          echo "To deploy manually, use the **CD: Deploy to QA** workflow." >> $GITHUB_STEP_SUMMARY
+          echo "Download the artifact to inspect it. The deployment workflows are turned off." >> $GITHUB_STEP_SUMMARY

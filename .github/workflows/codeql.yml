@@ -78,7 +78,7 @@ jobs:
         if: steps.detect.outputs.has-solution == 'true'
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '8.x'
+          dotnet-version: '10.x'
 
       - name: Build solution
         if: steps.detect.outputs.has-solution == 'true'

@@ -60,7 +60,7 @@ This app uses .NET User Secrets with a multi-environment structure:
 }
 ```
 
-See [LOCAL_DEVELOPMENT_GUIDE.md](../../docs/guides/LOCAL_DEVELOPMENT_GUIDE.md) for detailed setup instructions.
+See [LOCAL_DEVELOPMENT_GUIDE.md](../../../docs/guides/LOCAL_DEVELOPMENT_GUIDE.md) for detailed setup instructions.
 
 ## Examples
 
