@@ -5,7 +5,7 @@
 # builds and tests .NET code, and optionally runs the Solution Checker.
 #
 # Triggers:
-#   - Every pull request to develop or main
+#   - Every pull request to main
 #   - Manual workflow dispatch
 #
 # Change detection:
@@ -14,7 +14,7 @@
 #   build and solution jobs run only when a relevant path changed:
 #     solutions/PPDSDemo/src/**, src/**, tests/**, *.sln, global.json,
 #     **/*.csproj, .github/**, tools/**
-#   Branch policy and dependency review run on every PR. A PR that touches
+#   Dependency review runs on every PR. A PR that touches
 #   only other files (docs, README, CLAUDE.md, .claude/**) skips the build
 #   and solution jobs and "Validation Status" passes.
 #   Manual dispatch always runs the build and solution jobs.
@@ -28,12 +28,7 @@
 #   - Unmanaged solution can be packed from source
 #   - (Optional) Solution Checker quality analysis
 #
-# This catches code, structural, and quality issues before they reach QA/Production.
-#
-# Branch Policy Enforcement:
-#   - PRs to main: Only allowed from 'develop' or 'hotfix/*' branches
-#   - PRs to develop: Allowed from any branch
-#   - See "Branches" in CLAUDE.md for details
+# This catches code, structural, and quality issues before they reach main.
 #
 # =============================================================================
 
@@ -45,7 +40,6 @@ on:
   # Relevant-path detection happens in the 'changes' job instead.
   pull_request:
     branches:
-      - develop
       - main
 
   # Manual trigger
@@ -166,53 +160,6 @@ jobs:
           fi
 
   # ============================================
-  # Job 0: Branch Policy Enforcement
-  # ============================================
-  branch-policy:
-    name: Branch Policy
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-
-    steps:
-      - name: Validate PR branch policy
-        if: github.base_ref == 'main'
-        # Branch names are passed through env, never interpolated into the
-        # script: a head branch name is chosen by the PR author.
-        env:
-          SOURCE: ${{ github.head_ref }}
-          TARGET: ${{ github.base_ref }}
-        run: |
-          echo "PR source branch: $SOURCE"
-          echo "PR target branch: $TARGET"
-
-          if [[ "$SOURCE" == "develop" || "$SOURCE" =~ ^hotfix/ ]]; then
-            echo "✓ Branch '$SOURCE' is allowed to target main"
-          else
-            echo ""
-            echo "::error::PRs to main must come from 'develop' or 'hotfix/*' branches"
-            echo "::error::Source branch '$SOURCE' is not allowed to target main."
-            echo "::error::Please target 'develop' instead, or rename to 'hotfix/*' for emergency fixes."
-            echo ""
-            echo "Branch Policy:"
-            echo "  - feature/* and fix/* branches → must target 'develop'"
-            echo "  - hotfix/* branches → can target 'main' (emergency fixes)"
-            echo "  - develop → merges to 'main' (releases)"
-            echo ""
-            echo "See the Branches section of CLAUDE.md for details."
-            exit 1
-          fi
-
-      - name: Branch policy passed
-        env:
-          TARGET: ${{ github.base_ref }}
-        run: |
-          if [ "$TARGET" = "main" ]; then
-            echo "✓ Branch policy check passed for PR to main"
-          else
-            echo "✓ No branch restriction for PRs to $TARGET"
-          fi
-
-  # ============================================
   # Job 1: Dependency Review (Security)
   # ============================================
   # Runs on every PR, not only on relevant changes: it is cheap, and it
@@ -220,7 +167,6 @@ jobs:
   dependency-review:
     name: Dependency Review
     runs-on: ubuntu-latest
-    needs: [branch-policy]
     if: github.event_name == 'pull_request'
 
     steps:
@@ -516,7 +462,7 @@ jobs:
   # Each job is compared with what it should have done:
   #   - 'changes' must succeed; its output decides whether the build and
   #     solution jobs were expected, so nothing else can be trusted without it.
-  #   - branch-policy and dependency-review must succeed on every PR.
+  #   - dependency-review must succeed on every PR.
   #   - build-code must succeed when relevant files changed (unless disabled
   #     by the build_code dispatch input); validate-solution must succeed
   #     when relevant files changed.
@@ -526,7 +472,7 @@ jobs:
   status-check:
     name: Validation Status
     runs-on: ubuntu-latest
-    needs: [changes, branch-policy, dependency-review, build-code, validate-solution]
+    needs: [changes, dependency-review, build-code, validate-solution]
     if: always()
 
     steps:
@@ -535,14 +481,12 @@ jobs:
           IS_PR: ${{ github.event_name == 'pull_request' }}
           RELEVANT: ${{ needs.changes.outputs.relevant }}
           CHANGES_RESULT: ${{ needs.changes.result }}
-          BRANCH_POLICY_RESULT: ${{ needs.branch-policy.result }}
           DEPENDENCY_RESULT: ${{ needs.dependency-review.result }}
           BUILD_RESULT: ${{ needs.build-code.result }}
           VALIDATE_RESULT: ${{ needs.validate-solution.result }}
         run: |
           echo "Pull request: $IS_PR"
           echo "Change detection result: $CHANGES_RESULT (relevant changes: ${RELEVANT:-unknown})"
-          echo "Branch policy result: $BRANCH_POLICY_RESULT"
           echo "Dependency review result: $DEPENDENCY_RESULT"
           echo "Build job result: $BUILD_RESULT"
           echo "Validate job result: $VALIDATE_RESULT"
@@ -577,8 +521,6 @@ jobs:
             BUILD_EXPECTED=true
           fi
 
-          check_job "Branch Policy" "$BRANCH_POLICY_RESULT" "$IS_PR" \
-            "Branch policy check failed - PR source branch not allowed to target this branch"
           check_job "Dependency Review" "$DEPENDENCY_RESULT" "$IS_PR" \
             "Dependency review failed - vulnerable or unlicensed dependencies detected"
           check_job "Build & Test Code" "$BUILD_RESULT" "$BUILD_EXPECTED" \

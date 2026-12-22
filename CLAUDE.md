@@ -19,19 +19,14 @@ dotnet test PPDSDemo.sln -c Release
 the build then fails with NU5128. The cause is in the comment in the plug-in's project file.
 
 `tests/PPDSDemo.PluginPackage.Tests` compiles the plug-in's source for .NET 10, so it runs without Dataverse.
-Tests run in `pr-validate.yml` (`RUN_TESTS`, default true); `ci-build.yml` builds with tests off.
+Tests run in `pr-validate.yml` (`RUN_TESTS`, default true).
 
 ## Branches
 
-- PRs to `develop` may come from any branch. `pr-validate.yml` rejects PRs to `main` unless the source
-  is `develop` or `hotfix/*`, so feature and fix branches target `develop`.
-- Both branches require the `Validation Status` check on an up-to-date branch and refuse force pushes.
-  `pr-validate.yml` runs on every PR; do not add a `paths:` filter to its `pull_request` trigger, or the
-  required check never reports on the PRs it filters out.
-- A `hotfix/*` branch starts from `main`. After it merges, bring the same fix into `develop`.
-- Nothing deploys automatically. `ci-build.yml` runs by hand only. `cd-qa.yml`, `cd-prod.yml` and
-  `ci-export.yml` are disabled in GitHub Actions; do not re-enable them without the maintainer's yes.
-  `cd-qa.yml` is a `workflow_run` workflow, so GitHub reads it from the default branch, not from `develop`.
+- `main` is the only long-lived branch. Branch from it and open the pull request into it.
+- `main` requires the `Validation Status` check. `pr-validate.yml` runs on every PR; do not add a `paths:`
+  filter to its `pull_request` trigger, or the required check never reports on the PRs it filters out.
+- Nothing deploys from GitHub. The scripts in `tools/` deploy to the environment you name.
 
 ## Rules specific to this repo
 

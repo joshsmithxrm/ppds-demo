@@ -105,8 +105,6 @@ The plug-in declares its steps in code with `[PluginStep]` from the [PPDS.Plugin
 |----------|------|
 | `pr-validate.yml` | On every pull request. Builds and tests the code, checks that `registrations.json` matches it, and packs the solution, when either changed |
 | `codeql.yml` | Security scan on code changes and weekly |
-| `ci-build.yml` | By hand. Builds and packs the solution, and deploys nothing |
-| `ci-export.yml`, `cd-qa.yml`, `cd-prod.yml` | Never. They are turned off in GitHub Actions |
 
 Working rules for contributors and agents are in [CLAUDE.md](CLAUDE.md).
 
