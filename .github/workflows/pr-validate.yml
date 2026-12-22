@@ -19,7 +19,7 @@
 #   Manual dispatch always runs the build and solution jobs.
 #
 # Validation checks:
-#   - .NET code builds successfully (plugins, workflow activities, etc.)
+#   - .NET code builds successfully (plugins, etc.)
 #   - Unit tests pass (if present)
 #   - Managed solution can be packed from source
 #   - Unmanaged solution can be packed from source
@@ -30,7 +30,7 @@
 # Branch Policy Enforcement:
 #   - PRs to main: Only allowed from 'develop' or 'hotfix/*' branches
 #   - PRs to develop: Allowed from any branch
-#   - See docs/strategy/BRANCHING_STRATEGY.md for details
+#   - See "Branches" in CLAUDE.md for details
 #
 # =============================================================================
 
@@ -196,7 +196,7 @@ jobs:
             echo "  - hotfix/* branches → can target 'main' (emergency fixes)"
             echo "  - develop → merges to 'main' (releases)"
             echo ""
-            echo "See docs/strategy/BRANCHING_STRATEGY.md for details."
+            echo "See the Branches section of CLAUDE.md for details."
             exit 1
           fi
 

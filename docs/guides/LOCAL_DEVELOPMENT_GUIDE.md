@@ -386,6 +386,4 @@ export Dataverse__Environments__Dev__Connections__0__ClientId="client-id"
 
 ## See Also
 
-- [Environment Setup Guide](ENVIRONMENT_SETUP_GUIDE.md) - Power Platform environment configuration
-- [Getting Started Guide](GETTING_STARTED_GUIDE.md) - Repository setup and deployment
 - [Microsoft Docs: Safe storage of secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets)
