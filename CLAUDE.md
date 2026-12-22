@@ -15,6 +15,9 @@ dotnet build PPDSDemo.sln -c Release
 dotnet test PPDSDemo.sln -c Release
 ```
 
+`global.json` selects .NET SDK 10. SDK 11, and `dotnet pack` with any SDK, make a plug-in package without the plug-in;
+the build then fails with NU5128. The cause is in the comment in the plug-in's project file.
+
 `tests/PPDSDemo.PluginPackage.Tests` compiles the plug-in's source for .NET 10, so it runs without Dataverse.
 Tests run in `pr-validate.yml` (`RUN_TESTS`, default true); `ci-build.yml` builds with tests off.
 

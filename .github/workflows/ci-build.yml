@@ -86,6 +86,13 @@ jobs:
             echo "has-solution=false" >> $GITHUB_OUTPUT
           fi
 
+      # The build action installs .NET 8 only. global.json asks for SDK 10.
+      - name: Setup .NET SDK
+        if: steps.detect-dotnet.outputs.has-solution == 'true'
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.x'
+
       - name: Build .NET solution
         id: dotnet-build
         if: steps.detect-dotnet.outputs.has-solution == 'true'
