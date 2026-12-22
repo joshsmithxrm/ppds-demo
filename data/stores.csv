@@ -1,0 +1,201 @@
+ppds_storenumber,ppds_name,ppds_zip,ppds_city,ppds_state
+S0001,Contoso Store 1,11351,Flushing,NY
+S0002,Contoso Store 2,03280,Washington,NH
+S0003,Contoso Store 3,56531,Elbow Lake,MN
+S0004,Contoso Store 4,06378,Stonington,CT
+S0005,Contoso Store 5,37997,Knoxville,TN
+S0006,Contoso Store 6,87111,Albuquerque,NM
+S0007,Contoso Store 7,46856,Fort Wayne,IN
+S0008,Contoso Store 8,36461,Monroeville,AL
+S0009,Contoso Store 9,11254,Brooklyn,NY
+S0010,Contoso Store 10,19375,Unionville,PA
+S0011,Contoso Store 11,43463,Stony Ridge,OH
+S0012,Contoso Store 12,68818,Aurora,NE
+S0013,Contoso Store 13,79986,El Paso,TX
+S0014,Contoso Store 14,31763,Leesburg,GA
+S0015,Contoso Store 15,63860,Kewanee,MO
+S0016,Contoso Store 16,38901,East Otto,MS
+S0017,Contoso Store 17,14729,East Otto,NY
+S0018,Contoso Store 18,99540,Indian,AK
+S0019,Contoso Store 19,24522,Appomattox,VA
+S0020,Contoso Store 20,24149,Riner,VA
+S0021,Contoso Store 21,61417,Berwick,IL
+S0022,Contoso Store 22,27516,Chapel Hill,NC
+S0023,Contoso Store 23,37882,Townsend,TN
+S0024,Contoso Store 24,57769,Piedmont,SD
+S0025,Contoso Store 25,19973,Seaford,DE
+S0026,Contoso Store 26,31023,Eastman,GA
+S0027,Contoso Store 27,95696,Vacaville,CA
+S0028,Contoso Store 28,63551,Livonia,MO
+S0029,Contoso Store 29,31705,Albany,GA
+S0030,Contoso Store 30,51640,Hamburg,IA
+S0031,Contoso Store 31,84157,Salt Lake City,UT
+S0032,Contoso Store 32,18360,Stroudsburg,NY
+S0033,Contoso Store 33,10456,Bronx,NY
+S0034,Contoso Store 34,83857,Princeton,ID
+S0035,Contoso Store 35,65607,Caplinger Mills,MO
+S0036,Contoso Store 36,44721,Canton,OH
+S0037,Contoso Store 37,20129,Paeonian Springs,VA
+S0038,Contoso Store 38,57224,Claire City,SD
+S0039,Contoso Store 39,87016,Estancia,NM
+S0040,Contoso Store 40,47734,Evansville,IN
+S0041,Contoso Store 41,15778,Timblin,PA
+S0042,Contoso Store 42,35078,Harpersville,AL
+S0043,Contoso Store 43,62736,Springfield,IL
+S0044,Contoso Store 44,66044,Lawrence,KS
+S0045,Contoso Store 45,44429,Lake Milton,OH
+S0046,Contoso Store 46,21663,Saint Michaels,MD
+S0047,Contoso Store 47,83830,Fernwood,ID
+S0048,Contoso Store 48,24915,Washington,DC
+S0049,Contoso Store 49,20553,Washington,DC
+S0050,Contoso Store 50,32083,Raiford,FL
+S0051,Contoso Store 51,23458,Virginia Beach,VA
+S0052,Contoso Store 52,73009,Binger,OK
+S0053,Contoso Store 53,67028,Coats,KS
+S0054,Contoso Store 54,21737,Glenelg,MD
+S0055,Contoso Store 55,23878,Sedley,VA
+S0056,Contoso Store 56,52403,Cedar Rapids,IA
+S0057,Contoso Store 57,38046,La Grange,TN
+S0058,Contoso Store 58,68959,Minden,NE
+S0059,Contoso Store 59,93705,Fresno,CA
+S0060,Contoso Store 60,18517,Taylor,PA
+S0061,Contoso Store 61,93309,Bakersfield,CA
+S0062,Contoso Store 62,28213,Charlotte,NC
+S0063,Contoso Store 63,72222,Little Rock,AR
+S0064,Contoso Store 64,98115,Round Mountain,WA
+S0065,Contoso Store 65,96084,Round Mountain,CA
+S0066,Contoso Store 66,71851,Mineral Springs,AR
+S0067,Contoso Store 67,93611,Clovis,CA
+S0068,Contoso Store 68,82327,Hanna,WY
+S0069,Contoso Store 69,79607,Dyess Afb,TX
+S0070,Contoso Store 70,26260,Davis,WV
+S0071,Contoso Store 71,81146,Mosca,CO
+S0072,Contoso Store 72,28429,Castle Hayne,NC
+S0073,Contoso Store 73,29566,Little River,SC
+S0074,Contoso Store 74,55742,Goodland,MN
+S0075,Contoso Store 75,45342,Miamisburg,OH
+S0076,Contoso Store 76,84109,Salt Lake City,UT
+S0077,Contoso Store 77,36521,Chunchula,AL
+S0078,Contoso Store 78,71429,Florien,LA
+S0079,Contoso Store 79,46580,Warsaw,IN
+S0080,Contoso Store 80,34242,Sarasota,SC
+S0081,Contoso Store 81,29636,Conestee,SC
+S0082,Contoso Store 82,35677,Waterloo,AL
+S0083,Contoso Store 83,25920,Slab Fork,WV
+S0084,Contoso Store 84,15254,Pittsburgh,PA
+S0085,Contoso Store 85,03874,Seabrook,NH
+S0086,Contoso Store 86,07423,Ho Ho Kus,NJ
+S0087,Contoso Store 87,97709,Bend,OR
+S0088,Contoso Store 88,17537,Lampeter,PA
+S0089,Contoso Store 89,11381,Flushing,NY
+S0090,Contoso Store 90,64081,Lees Summit,MO
+S0091,Contoso Store 91,48212,Hamtramck,MI
+S0092,Contoso Store 92,62344,Huntsville,IL
+S0093,Contoso Store 93,85654,Rillito,AZ
+S0094,Contoso Store 94,45633,Hallsville,OH
+S0095,Contoso Store 95,20540,Washington,DC
+S0096,Contoso Store 96,42287,Alverda,PA
+S0097,Contoso Store 97,15710,Alverda,PA
+S0098,Contoso Store 98,79359,Seagraves,TX
+S0099,Contoso Store 99,25573,Yawkey,WV
+S0100,Contoso Store 100,20008,Washington,DC
+S0101,Contoso Store 101,96054,Lookout,CA
+S0102,Contoso Store 102,17560,New Providence,PA
+S0103,Contoso Store 103,17317,East Prospect,PA
+S0104,Contoso Store 104,44114,Cleveland,OH
+S0105,Contoso Store 105,98013,Burton,WA
+S0106,Contoso Store 106,13901,Binghamton,NY
+S0107,Contoso Store 107,23511,Norfolk,VA
+S0108,Contoso Store 108,63125,Saint Louis,MO
+S0109,Contoso Store 109,37364,Cleveland,TN
+S0110,Contoso Store 110,56639,Effie,MN
+S0111,Contoso Store 111,43008,Buckeye Lake,OH
+S0112,Contoso Store 112,12439,Belcourt,NY
+S0113,Contoso Store 113,58316,Belcourt,ND
+S0114,Contoso Store 114,31095,Warner Robins,GA
+S0115,Contoso Store 115,17249,Rockhill Furnace,PA
+S0116,Contoso Store 116,62431,Herrick,IL
+S0117,Contoso Store 117,95617,Davis,CA
+S0118,Contoso Store 118,97623,Bonanza,OR
+S0119,Contoso Store 119,20003,Washington,DC
+S0120,Contoso Store 120,37757,Jacksboro,TN
+S0121,Contoso Store 121,60606,Chicago,IL
+S0122,Contoso Store 122,25429,Kearneysville,WV
+S0123,Contoso Store 123,07438,Oak Ridge,NJ
+S0124,Contoso Store 124,85231,Eloy,AZ
+S0125,Contoso Store 125,49424,Holland,MI
+S0126,Contoso Store 126,48807,Bannister,MI
+S0127,Contoso Store 127,91320,Newbury Park,CA
+S0128,Contoso Store 128,10470,Bronx,MN
+S0129,Contoso Store 129,55744,Grand Rapids,MN
+S0130,Contoso Store 130,15277,Pittsburgh,PA
+S0131,Contoso Store 131,85076,Phoenix,AZ
+S0132,Contoso Store 132,83246,Lava Hot Springs,ID
+S0133,Contoso Store 133,92624,Capistrano Beach,CA
+S0134,Contoso Store 134,39861,Jakin,GA
+S0135,Contoso Store 135,21054,Gambrills,MD
+S0136,Contoso Store 136,62675,Petersburg,IL
+S0137,Contoso Store 137,90039,Los Angeles,CA
+S0138,Contoso Store 138,40516,Lexington,KY
+S0139,Contoso Store 139,29679,Seneca,SC
+S0140,Contoso Store 140,12064,East Worcester,NY
+S0141,Contoso Store 141,16426,Mc Kean,PA
+S0142,Contoso Store 142,36271,Ohatchee,AL
+S0143,Contoso Store 143,55970,Rose Creek,MN
+S0144,Contoso Store 144,46039,Washington,DC
+S0145,Contoso Store 145,56915,Washington,DC
+S0146,Contoso Store 146,45877,Pandora,OH
+S0147,Contoso Store 147,28407,Wilmington,NC
+S0148,Contoso Store 148,71078,Stonewall,LA
+S0149,Contoso Store 149,49903,Amasa,MI
+S0150,Contoso Store 150,54842,Hawthorne,WI
+S0151,Contoso Store 151,68054,Richfield,NE
+S0152,Contoso Store 152,13089,Liverpool,NY
+S0153,Contoso Store 153,95471,Rio Nido,CA
+S0154,Contoso Store 154,06147,Hartford,CT
+S0155,Contoso Store 155,89155,Las Vegas,NV
+S0156,Contoso Store 156,49880,Rock,MI
+S0157,Contoso Store 157,18025,Bethlehem,PA
+S0158,Contoso Store 158,92602,Irvine,CA
+S0159,Contoso Store 159,45056,Oxford,OH
+S0160,Contoso Store 160,54627,Ordinary,WI
+S0161,Contoso Store 161,23131,Ordinary,VA
+S0162,Contoso Store 162,61936,La Place,IL
+S0163,Contoso Store 163,01938,Ipswich,MA
+S0164,Contoso Store 164,89011,Henderson,NV
+S0165,Contoso Store 165,61737,Ellsworth,IL
+S0166,Contoso Store 166,35812,Huntsville,AL
+S0167,Contoso Store 167,88009,Playas,NM
+S0168,Contoso Store 168,98581,Ryderwood,WA
+S0169,Contoso Store 169,01540,Oxford,MA
+S0170,Contoso Store 170,76637,Cranfills Gap,TX
+S0171,Contoso Store 171,21015,Bel Air,MD
+S0172,Contoso Store 172,39206,Jackson,MS
+S0173,Contoso Store 173,29620,Abbeville,SC
+S0174,Contoso Store 174,26535,Hazelton,WV
+S0175,Contoso Store 175,34745,Kissimmee,FL
+S0176,Contoso Store 176,28465,Oak Island,SC
+S0177,Contoso Store 177,29176,White Oak,SC
+S0178,Contoso Store 178,04032,Freeport,ME
+S0179,Contoso Store 179,28470,Shallotte,NC
+S0180,Contoso Store 180,49038,Coloma,MI
+S0181,Contoso Store 181,14767,Panama,NY
+S0182,Contoso Store 182,18471,Waverly,PA
+S0183,Contoso Store 183,08029,Glendora,NJ
+S0184,Contoso Store 184,07058,Pine Brook,NJ
+S0185,Contoso Store 185,76308,Wichita Falls,TX
+S0186,Contoso Store 186,13061,Erieville,NY
+S0187,Contoso Store 187,65784,Zanoni,MO
+S0188,Contoso Store 188,15216,Pittsburgh,PA
+S0189,Contoso Store 189,21524,Corriganville,MD
+S0190,Contoso Store 190,85193,Casa Grande,AZ
+S0191,Contoso Store 191,40356,Nicholasville,KY
+S0192,Contoso Store 192,71320,Turlock,CA
+S0193,Contoso Store 193,95382,Turlock,CA
+S0194,Contoso Store 194,20532,Washington,DC
+S0195,Contoso Store 195,33527,Dover,FL
+S0196,Contoso Store 196,59030,Gardiner,MT
+S0197,Contoso Store 197,55605,Grand Portage,MN
+S0198,Contoso Store 198,28315,Aberdeen,NC
+S0199,Contoso Store 199,83840,Kootenai,ID
+S0200,Contoso Store 200,37804,Maryville,TN

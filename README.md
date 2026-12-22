@@ -1,176 +1,113 @@
-# Power Platform Developer Suite Demo Solution
+# PPDS Demo
 
-A reference implementation for Dynamics 365 CE / Dataverse that demonstrates the capabilities of the [Power Platform Developer Suite](https://github.com/joshsmithxrm/power-platform-developer-suite) VS Code extension and the PPDS ecosystem.
+The one small, realistic Dataverse project that the [Power Platform Developer Suite](https://github.com/joshsmithxrm/power-platform-developer-suite) (PPDS) 2.0 demonstrations run against. If a demonstration works here, from this source, PPDS does what it says.
 
-## Purpose
+It is not a starter template or an Azure sample.
 
-This repository serves four main goals:
+## The demonstrations
 
-1. **Showcase Extension Capabilities** - Provides real-world examples of plugins, web resources, cloud flows, and other components that demonstrate what the VS Code extension can do
+| Demonstration | What it shows |
+|---------------|---------------|
+| Deliver a change | Change a plug-in, register it from its attributes, deploy it and prove it works |
+| Investigate | Find records with wrong data in a notebook |
+| Correct | Fix those records safely and check the result |
+| Migrate | Move the project's data with its relationships intact |
+| Develop with the SDK | A C# program that signs in as an application and loads a file into Dataverse |
 
-2. **Reference Architecture / Starter Template** - Clone this repo, replace the demo content, keep the infrastructure (CI/CD, branching, docs) as a starting point for new projects
+## What is in it
 
-3. **AI-Assisted Development Reference** - Well-structured patterns in CLAUDE.md that AI coding assistants can use when helping build Power Platform solutions
+A company keeps a list of store locations, and each address must agree with its ZIP code. Of the 200 stores, 12 have a wrong city or state on purpose, so every demonstration has a known right answer.
 
-4. **Educational Example** - Shows complex ALM concepts at a micro level without clutter - one correct example of each component type
+| Path | Contents |
+|------|----------|
+| `solutions/PPDSDemo/` | Unpacked solution: State, City, ZIP Code and Store Location tables, an app that shows the stores, and the plug-in's steps |
+| `src/PluginPackages/PPDSDemo.PluginPackage/` | Plug-in package: fills in a store's city and state from its ZIP code, and refuses a ZIP code that doesn't exist |
+| `tests/` | Tests for the plug-in |
+| `data/` | The ZIP codes, the stores and the list of wrong ones |
+| `notebooks/` | A notebook for VS Code that finds the stores with a wrong address |
+| `tools/` | Set up and reset the demo, extract, check and deploy the plug-in registrations |
+| `src/Console/PPDS.Dataverse.Demo/`, `scratchpad/`, `docs/guides/` | An older console app and its guide. A small program for the SDK demonstration will replace them |
 
-## Prerequisites
+## Build
 
-### Required
-
-- [.NET SDK 6.0+](https://dotnet.microsoft.com/download) (for tooling)
-- [.NET Framework 4.6.2 Developer Pack](https://dotnet.microsoft.com/download/dotnet-framework) (for plugins)
-- [Power Platform CLI (PAC)](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) (for solution management)
-
-### For Plugin Development
-
-- **PPDS.Plugins** (NuGet): Plugin step registration attributes
-  ```bash
-  # Installed via project reference - see src/Plugins/PPDSDemo.Plugins/PPDSDemo.Plugins.csproj
-  ```
-
-### For Plugin Deployment
-
-- **PPDS.Tools** (PowerShell): Deployment automation cmdlets
-  ```powershell
-  Install-Module PPDS.Tools -Scope CurrentUser
-  ```
-
-### For Web Resources & PCF
-
-- [Node.js 18+](https://nodejs.org/)
-
-### Optional
-
-- [Visual Studio 2022](https://visualstudio.microsoft.com/) or [VS Code](https://code.visualstudio.com/)
-
-## Quick Start
+You need the [.NET SDK](https://dotnet.microsoft.com/download) 10. The plug-in targets .NET Framework 4.6.2 and also builds on Linux and macOS.
 
 ```bash
-# Clone the repository
 git clone https://github.com/joshsmithxrm/ppds-demo.git
 cd ppds-demo
-
-# Restore NuGet packages
-dotnet restore
-
-# Build the plugin projects
-dotnet build src/Plugins/PPDSDemo.Plugins/PPDSDemo.Plugins.csproj
-
-# Run tests (when available)
-dotnet test
-
-# Pack the solution (requires PAC CLI)
-pac solution pack --zipfile solutions/exports/PPDSDemo.zip --folder solutions/PPDSDemo/src
+dotnet build PPDSDemo.sln -c Release
 ```
 
-## What's Included
+`global.json` selects SDK 10 even when a newer one is installed. With SDK 11 the build leaves the plug-in out of its own package.
 
-| Component | Description |
-|-----------|-------------|
-| **Plugin Assembly** | Classic IPlugin implementations with PPDS.Plugins attributes |
-| **Plugin Package** | Modern NuGet-based plugin package with external dependencies |
-| **Custom Workflow Activities** | CodeActivity implementations for classic workflows |
-| **Web Resources** | JavaScript/TypeScript, HTML, CSS, and images |
-| **Custom Tables** | Demo entities with relationships |
-| **Solution** | Unpacked solution using `--packagetype Both` |
-| **CI/CD Workflows** | GitHub Actions for export and deployment |
+## Set up the demo the first time
 
-## Project Structure
+You need:
 
-```
-/
-├── src/
-│   ├── Plugins/                    # Plugin assemblies
-│   │   └── PPDSDemo.Plugins/       # Classic plugin assembly
-│   ├── PluginPackages/             # Modern plugin packages
-│   │   └── PPDSDemo.PluginPackage/ # NuGet-based plugin package
-│   └── Shared/
-│       └── PPDSDemo.Entities/      # Generated early-bound entities
-│
-├── solutions/
-│   └── PPDSDemo/
-│       └── src/                    # Unpacked solution (source control)
-│
-├── tools/                          # Example deployment scripts
-├── .github/                        # CI/CD workflows
-└── docs/                           # Documentation
+- a development environment that you can change freely. The solution needs Microsoft's default app icon, from the solution `AppModuleWebResources` 2.5 or later
+- [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)
+- the [Power Platform CLI](https://aka.ms/PowerPlatformCLI) (`pac`), to pack the solution
+- the PPDS CLI (`ppds`) 2.0 or later
+
+Until `ppds` 2.0 is released, build it from the `main` branch of PPDS. That needs [.NET SDK](https://dotnet.microsoft.com/download/dotnet/10.0) 10.0.115 or a later 10.0.1xx. A higher band, such as 10.0.4xx, builds this demo but not `ppds`. Clone PPDS next to this repository and run its script from its own folder, so that the right SDK is used. The script replaces a `ppds` that is already installed.
+
+```powershell
+git clone https://github.com/joshsmithxrm/power-platform-developer-suite.git ../power-platform-developer-suite
+Push-Location ../power-platform-developer-suite
+./scripts/Install-LocalCli.ps1
+Pop-Location
+ppds --version
 ```
 
-## PPDS Ecosystem
+Sign in, pack the solution with its plug-in, and run the setup script:
 
-This demo solution is part of the Power Platform Developer Suite ecosystem:
+```powershell
+ppds auth create --name ppds-demo-dev --environment https://yourorg.crm.dynamics.com
 
-| Repository | Purpose | Usage in this Demo |
-|------------|---------|-------------------|
-| [ppds-sdk](https://github.com/joshsmithxrm/ppds-sdk) | NuGet packages for plugin development | `PPDS.Plugins` package for step registration attributes |
-| [ppds-tools](https://github.com/joshsmithxrm/ppds-tools) | PowerShell module for Dataverse operations | Deployment scripts in `tools/` |
-| [ppds-alm](https://github.com/joshsmithxrm/ppds-alm) | CI/CD templates for GitHub Actions | Workflow examples in `.github/workflows/` |
-| [power-platform-developer-suite](https://github.com/joshsmithxrm/power-platform-developer-suite) | VS Code extension | Development experience |
+dotnet build PPDSDemo.sln -c Release
+$package = 'solutions/PPDSDemo/src/pluginpackages/ppds_PPDSDemo.PluginPackage/package'
+New-Item $package -ItemType Directory -Force
+Copy-Item src/PluginPackages/PPDSDemo.PluginPackage/bin/Release/ppds_PPDSDemo.PluginPackage.1.0.0.nupkg $package/ppds_PPDSDemo.PluginPackage.nupkg
+pac solution pack --zipfile PPDSDemo.zip --folder solutions/PPDSDemo/src --packagetype Unmanaged
 
-## Plugin Development
-
-Plugins use attribute-based registration with the PPDS.Plugins package:
-
-```csharp
-using PPDS.Plugins;
-
-[PluginStep(
-    Message = "Update",
-    EntityLogicalName = "account",
-    Stage = PluginStage.PostOperation,
-    Mode = PluginMode.Asynchronous,
-    FilteringAttributes = "name,telephone1")]
-[PluginImage(
-    ImageType = PluginImageType.PreImage,
-    Name = "PreImage",
-    Attributes = "name,telephone1")]
-public class AccountAuditPlugin : PluginBase
-{
-    protected override void ExecutePlugin(LocalPluginContext context)
-    {
-        // Plugin implementation
-    }
-}
+./tools/Setup-Demo.ps1 -ProfileName ppds-demo-dev -Environment https://yourorg.crm.dynamics.com -SolutionZip PPDSDemo.zip
 ```
 
-### Deployment Workflow
+This took five and a half minutes in an environment that held nothing of the demo. The script imports the solution, deploys the plug-in, and loads the ZIP codes and the stores. It never opens a sign-in page and never asks a question.
 
-1. Build: `dotnet build -c Release`
-2. Extract: `.\tools\Extract-PluginRegistrations.ps1`
-3. Deploy: `.\tools\Deploy-Plugins.ps1`
+Two things it does reach the whole environment: it publishes all unpublished changes after the import, and it turns on plug-in trace logging for errors if that is off.
 
-## CI/CD
+## Reset the demo
 
-This repository includes GitHub Actions workflows for Power Platform ALM:
+Run the script again without the solution, as often as you like:
 
-| Workflow | Trigger | Description |
-|----------|---------|-------------|
-| **ci-export.yml** | Nightly / Manual | Exports from Dev with noise filtering |
-| **cd-qa.yml** | Push to develop | Deploys to QA environment |
-| **cd-prod.yml** | Push to main | Deploys managed solution to Production |
-| **pr-validation.yml** | Pull requests | Validates solution builds correctly |
+```powershell
+./tools/Setup-Demo.ps1 -ProfileName ppds-demo-dev -Environment https://yourorg.crm.dynamics.com
+```
 
-See [docs/strategy/PIPELINE_STRATEGY.md](docs/strategy/PIPELINE_STRATEGY.md) for details.
+It replaces all stores with the ones in `data/stores.csv` and checks that exactly the 12 stores in `data/wrong-stores.csv` have a wrong address. It loads the ZIP codes again only when rows are missing or that check fails.
 
-## Documentation
+The demonstrations read the trace of a refused store. A trace appears about 15 to 30 seconds after the error, so wait half a minute before you list traces.
 
-### Strategy (The "Why")
-- [ALM Overview](docs/strategy/ALM_OVERVIEW.md) - High-level ALM philosophy
-- [Environment Strategy](docs/strategy/ENVIRONMENT_STRATEGY.md) - Dev/QA/Prod configuration
-- [Branching Strategy](docs/strategy/BRANCHING_STRATEGY.md) - develop/main workflow
-- [Pipeline Strategy](docs/strategy/PIPELINE_STRATEGY.md) - CI/CD approach
+## Change the plug-in
 
-### Reference
-- [CLAUDE.md](CLAUDE.md) - AI-assistable coding patterns
-- [Plugin Components Reference](docs/reference/PLUGIN_COMPONENTS_REFERENCE.md) - Plugin development
-- [Solution Structure Reference](docs/reference/SOLUTION_STRUCTURE_REFERENCE.md) - ALM structure
-- [Tools Reference](docs/reference/TOOLS_REFERENCE.md) - Deployment scripts
+The plug-in declares its steps in code with `[PluginStep]` from the [PPDS.Plugins](https://www.nuget.org/packages/PPDS.Plugins) package. The CLI reads them into `registrations.json`, which is committed, and deploys from that file. The pull request check fails when the two don't match.
 
-## Contributing
+```powershell
+./tools/Extract-PluginRegistrations.ps1 -Build
+./tools/Deploy-Plugins.ps1 -Profile ppds-demo-dev -WhatIf   # preview
+./tools/Deploy-Plugins.ps1 -Profile ppds-demo-dev
+```
 
-This is primarily a demonstration repository. If you find issues or have suggestions for better patterns, please open an issue.
+## Workflows
+
+| Workflow | Runs |
+|----------|------|
+| `pr-validate.yml` | On every pull request. Builds and tests the code, checks that `registrations.json` matches it, and packs the solution, when either changed |
+| `codeql.yml` | Security scan on code changes and weekly |
+
+Working rules for contributors and agents are in [CLAUDE.md](CLAUDE.md).
 
 ## License
 
-MIT License - See [LICENSE](LICENSE) for details.
+MIT. See [LICENSE](LICENSE).

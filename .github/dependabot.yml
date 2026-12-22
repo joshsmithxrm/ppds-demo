@@ -3,7 +3,6 @@ updates:
   # GitHub Actions updates
   - package-ecosystem: "github-actions"
     directory: "/"
-    target-branch: "develop"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -14,10 +13,9 @@ updates:
       - "github-actions"
     open-pull-requests-limit: 5
 
-  # NuGet package updates (plugins, workflow activities, etc.)
+  # NuGet package updates (plugins, console app, entities)
   - package-ecosystem: "nuget"
     directory: "/"
-    target-branch: "develop"
     schedule:
       interval: "weekly"
       day: "monday"

@@ -5,40 +5,42 @@
 # builds and tests .NET code, and optionally runs the Solution Checker.
 #
 # Triggers:
-#   - Pull requests to develop or main that modify solution or code files
+#   - Every pull request to main
 #   - Manual workflow dispatch
 #
+# Change detection:
+#   The workflow runs on every PR so the required "Validation Status" check
+#   always reports. The 'changes' job diffs the PR against its base; the
+#   build and solution jobs run only when a relevant path changed:
+#     solutions/PPDSDemo/src/**, src/**, tests/**, *.sln, global.json,
+#     **/*.csproj, .github/**, tools/**
+#   Dependency review runs on every PR. A PR that touches
+#   only other files (docs, README, CLAUDE.md, .claude/**) skips the build
+#   and solution jobs and "Validation Status" passes.
+#   Manual dispatch always runs the build and solution jobs.
+#
 # Validation checks:
-#   - .NET code builds successfully (plugins, workflow activities, etc.)
+#   - .NET code builds successfully (plugins, etc.)
 #   - Unit tests pass (if present)
+#   - registrations.json matches the plug-in's attributes
+#   - The plug-in package and both packed solutions contain the plug-in
 #   - Managed solution can be packed from source
 #   - Unmanaged solution can be packed from source
 #   - (Optional) Solution Checker quality analysis
 #
-# This catches code, structural, and quality issues before they reach QA/Production.
-#
-# Branch Policy Enforcement:
-#   - PRs to main: Only allowed from 'develop' or 'hotfix/*' branches
-#   - PRs to develop: Allowed from any branch
-#   - See docs/strategy/BRANCHING_STRATEGY.md for details
+# This catches code, structural, and quality issues before they reach main.
 #
 # =============================================================================
 
 name: 'PR: Validate Solution'
 
 on:
-  # Validate PRs that modify solution or code files
+  # Validate every PR. No 'paths:' filter here: a filtered-out PR never
+  # reports the required "Validation Status" check and cannot be merged.
+  # Relevant-path detection happens in the 'changes' job instead.
   pull_request:
     branches:
-      - develop
       - main
-    paths:
-      - 'solutions/PPDSDemo/src/**'
-      - 'src/**'
-      - '*.sln'
-      - '**/*.csproj'
-      - '.github/**'
-      - 'tools/**'
 
   # Manual trigger
   workflow_dispatch:
@@ -93,53 +95,78 @@ env:
 
 jobs:
   # ============================================
-  # Job 0: Branch Policy Enforcement
+  # Pre-check: Detect Relevant Changes
   # ============================================
-  branch-policy:
-    name: Branch Policy
+  # Outputs relevant=true when the PR touches a path that needs the build
+  # and solution jobs, or when the run is not a PR (manual dispatch).
+  # Keep RELEVANT_PATHS in sync with the path list in the header comment.
+  changes:
+    name: Detect Changes
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
+
+    permissions:
+      contents: read
+
+    outputs:
+      relevant: ${{ steps.detect.outputs.relevant }}
 
     steps:
-      - name: Validate PR branch policy
-        if: github.base_ref == 'main'
-        run: |
-          SOURCE="${{ github.head_ref }}"
-          echo "PR source branch: $SOURCE"
-          echo "PR target branch: ${{ github.base_ref }}"
+      - name: Checkout repository
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
-          if [[ "$SOURCE" == "develop" || "$SOURCE" =~ ^hotfix/ ]]; then
-            echo "✓ Branch '$SOURCE' is allowed to target main"
-          else
-            echo ""
-            echo "::error::PRs to main must come from 'develop' or 'hotfix/*' branches"
-            echo "::error::Source branch '$SOURCE' is not allowed to target main."
-            echo "::error::Please target 'develop' instead, or rename to 'hotfix/*' for emergency fixes."
-            echo ""
-            echo "Branch Policy:"
-            echo "  - feature/* and fix/* branches → must target 'develop'"
-            echo "  - hotfix/* branches → can target 'main' (emergency fixes)"
-            echo "  - develop → merges to 'main' (releases)"
-            echo ""
-            echo "See docs/strategy/BRANCHING_STRATEGY.md for details."
-            exit 1
+      - name: Detect relevant changes
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          #   solutions/PPDSDemo/src/**  src/**  tests/**  .github/**  tools/**
+          #   *.sln, global.json (repository root only)   **/*.csproj (anywhere)
+          RELEVANT_PATHS: '^(solutions/PPDSDemo/src/|src/|tests/|\.github/|tools/)|^[^/]+\.sln$|^global\.json$|\.csproj$'
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "Not a pull request ($EVENT_NAME) - running all validation jobs"
+            echo "relevant=true" >> $GITHUB_OUTPUT
+            exit 0
           fi
 
-      - name: Branch policy passed
-        run: |
-          if [ "${{ github.base_ref }}" = "main" ]; then
-            echo "✓ Branch policy check passed for PR to main"
+          # Three-dot diff: changes on the PR branch since it left the base,
+          # the same comparison GitHub uses for 'paths:' filters.
+          # --no-renames lists both sides of a move, so moving a file out of a
+          # relevant path still counts; core.quotePath=false prints non-ASCII
+          # paths verbatim so the anchored patterns below match them.
+          if ! CHANGED=$(git -c core.quotePath=false diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA"); then
+            echo "::warning::Could not diff $BASE_SHA...$HEAD_SHA - running all validation jobs"
+            echo "relevant=true" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          echo "Changed files:"
+          echo "$CHANGED" | sed 's/^/  /'
+
+          MATCHED=$(echo "$CHANGED" | grep -E "$RELEVANT_PATHS" || true)
+          if [ -n "$MATCHED" ]; then
+            echo ""
+            echo "Relevant changes:"
+            echo "$MATCHED" | sed 's/^/  /'
+            echo "relevant=true" >> $GITHUB_OUTPUT
           else
-            echo "✓ No branch restriction for PRs to ${{ github.base_ref }}"
+            echo ""
+            echo "::notice::No solution, code, workflow or tools changes - build and solution validation skipped"
+            echo "relevant=false" >> $GITHUB_OUTPUT
           fi
 
   # ============================================
   # Job 1: Dependency Review (Security)
   # ============================================
+  # Runs on every PR, not only on relevant changes: it is cheap, and it
+  # inspects dependency manifests wherever they are in the diff.
   dependency-review:
     name: Dependency Review
     runs-on: ubuntu-latest
-    needs: [branch-policy]
     if: github.event_name == 'pull_request'
 
     steps:
@@ -160,7 +187,8 @@ jobs:
   build-code:
     name: Build & Test Code
     runs-on: ubuntu-latest
-    if: ${{ github.event.inputs.build_code != 'false' }}
+    needs: [changes]
+    if: ${{ needs.changes.outputs.relevant == 'true' && github.event.inputs.build_code != 'false' }}
 
     outputs:
       build-succeeded: ${{ steps.build.outputs.build-succeeded }}
@@ -184,6 +212,13 @@ jobs:
             echo "has-solution=false" >> $GITHUB_OUTPUT
           fi
 
+      # The build action installs .NET 8 only. global.json asks for SDK 10.
+      - name: Setup .NET SDK
+        if: steps.detect.outputs.has-solution == 'true'
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.x'
+
       - name: Build .NET solution
         id: build
         if: steps.detect.outputs.has-solution == 'true'
@@ -192,6 +227,15 @@ jobs:
           solution-path: ${{ steps.detect.outputs.solution-path }}
           configuration: Release
           run-tests: ${{ env.RUN_TESTS }}
+
+      - name: Check that registrations.json matches the plug-in's attributes
+        if: steps.detect.outputs.has-solution == 'true'
+        shell: pwsh
+        run: |
+          dotnet tool install PPDS.Cli --version 1.4.2 --tool-path "$env:RUNNER_TEMP/ppds"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:PATH = "$env:RUNNER_TEMP/ppds" + [IO.Path]::PathSeparator + $env:PATH
+          ./tools/Test-PluginRegistrations.ps1
 
       - name: Skip notification
         if: steps.detect.outputs.has-solution != 'true'
@@ -204,8 +248,11 @@ jobs:
   validate-solution:
     name: Validate Solution
     runs-on: ubuntu-latest
-    needs: [build-code]
-    if: always()
+    needs: [changes, build-code]
+    # always() keeps the existing behaviour of running even when build-code
+    # failed or was disabled; the output check skips it when nothing relevant
+    # changed (or when 'changes' did not succeed, leaving the output empty).
+    if: always() && needs.changes.outputs.relevant == 'true'
 
     outputs:
       managed-path: ${{ steps.pack-managed.outputs.solution-path }}
@@ -223,7 +270,7 @@ jobs:
         if: needs.build-code.outputs.build-succeeded == 'true'
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '8.x'
+          dotnet-version: '10.x'
 
       - name: Build .NET solution
         id: build-local
@@ -286,6 +333,18 @@ jobs:
 
           MANAGED_SIZE=$(stat -c%s "$MANAGED_PATH" 2>/dev/null || stat -f%z "$MANAGED_PATH")
           UNMANAGED_SIZE=$(stat -c%s "$UNMANAGED_PATH" 2>/dev/null || stat -f%z "$UNMANAGED_PATH")
+
+          # Packing succeeds without the plug-in, and with a plug-in package that is empty.
+          if [ "$BUILD_CODE" != "false" ]; then
+            for SOLUTION in "$MANAGED_PATH" "$UNMANAGED_PATH"; do
+              rm -f "$RUNNER_TEMP/plugin.nupkg"
+              unzip -p "$SOLUTION" "pluginpackages/*.nupkg" > "$RUNNER_TEMP/plugin.nupkg" || true
+              if ! unzip -l "$RUNNER_TEMP/plugin.nupkg" "lib/net462/PPDSDemo.PluginPackage.dll" > /dev/null 2>&1; then
+                echo "::error::$SOLUTION does not contain the plug-in PPDSDemo.PluginPackage.dll"
+                exit 1
+              fi
+            done
+          fi
 
           echo "Managed solution size: $MANAGED_SIZE bytes"
           echo "Unmanaged solution size: $UNMANAGED_SIZE bytes"
@@ -399,43 +458,81 @@ jobs:
   # ============================================
   # Job 4: Final Status Check
   # ============================================
+  # The required status check. Always runs so it reports on every PR.
+  # Each job is compared with what it should have done:
+  #   - 'changes' must succeed; its output decides whether the build and
+  #     solution jobs were expected, so nothing else can be trusted without it.
+  #   - dependency-review must succeed on every PR.
+  #   - build-code must succeed when relevant files changed (unless disabled
+  #     by the build_code dispatch input); validate-solution must succeed
+  #     when relevant files changed.
+  #   - A job that is not expected to run must be skipped.
+  # A job skipped when it was expected (e.g. after an upstream failure),
+  # or any failed or cancelled job, fails this check.
   status-check:
     name: Validation Status
     runs-on: ubuntu-latest
-    needs: [branch-policy, dependency-review, build-code, validate-solution]
+    needs: [changes, dependency-review, build-code, validate-solution]
     if: always()
 
     steps:
       - name: Check overall status
+        env:
+          IS_PR: ${{ github.event_name == 'pull_request' }}
+          RELEVANT: ${{ needs.changes.outputs.relevant }}
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          DEPENDENCY_RESULT: ${{ needs.dependency-review.result }}
+          BUILD_RESULT: ${{ needs.build-code.result }}
+          VALIDATE_RESULT: ${{ needs.validate-solution.result }}
         run: |
-          BRANCH_POLICY_RESULT="${{ needs.branch-policy.result }}"
-          DEPENDENCY_RESULT="${{ needs.dependency-review.result }}"
-          BUILD_RESULT="${{ needs.build-code.result }}"
-          VALIDATE_RESULT="${{ needs.validate-solution.result }}"
-
-          echo "Branch policy result: $BRANCH_POLICY_RESULT"
+          echo "Pull request: $IS_PR"
+          echo "Change detection result: $CHANGES_RESULT (relevant changes: ${RELEVANT:-unknown})"
           echo "Dependency review result: $DEPENDENCY_RESULT"
           echo "Build job result: $BUILD_RESULT"
           echo "Validate job result: $VALIDATE_RESULT"
+          echo ""
 
-          if [ "$BRANCH_POLICY_RESULT" = "failure" ]; then
-            echo "::error::Branch policy check failed - PR source branch not allowed to target this branch"
+          FAILED=0
+
+          # check_job <label> <result> <should-run: true|false> <failure message>
+          check_job() {
+            local label="$1" result="$2" should_run="$3" message="$4"
+            if [ "$should_run" = "true" ]; then
+              if [ "$result" = "skipped" ]; then
+                echo "::error::$label was required but skipped - an upstream job did not succeed"
+                FAILED=1
+              elif [ "$result" != "success" ]; then
+                echo "::error::$message ($label: $result)"
+                FAILED=1
+              fi
+            elif [ "$result" != "skipped" ]; then
+              echo "::error::$label was not expected to run but finished as '$result'"
+              FAILED=1
+            fi
+          }
+
+          if [ "$CHANGES_RESULT" != "success" ] || { [ "$RELEVANT" != "true" ] && [ "$RELEVANT" != "false" ]; }; then
+            echo "::error::Change detection did not complete ($CHANGES_RESULT) - cannot tell which validation jobs were required"
             exit 1
           fi
 
-          if [ "$DEPENDENCY_RESULT" = "failure" ]; then
-            echo "::error::Dependency review failed - vulnerable or unlicensed dependencies detected"
+          BUILD_EXPECTED=false
+          if [ "$RELEVANT" = "true" ] && [ "${{ env.BUILD_CODE }}" != "false" ]; then
+            BUILD_EXPECTED=true
+          fi
+
+          check_job "Dependency Review" "$DEPENDENCY_RESULT" "$IS_PR" \
+            "Dependency review failed - vulnerable or unlicensed dependencies detected"
+          check_job "Build & Test Code" "$BUILD_RESULT" "$BUILD_EXPECTED" \
+            "Code build failed"
+          check_job "Validate Solution" "$VALIDATE_RESULT" "$RELEVANT" \
+            "Solution validation failed"
+
+          if [ "$FAILED" -ne 0 ]; then
             exit 1
           fi
 
-          if [ "$BUILD_RESULT" = "failure" ]; then
-            echo "::error::Code build failed"
-            exit 1
+          if [ "$RELEVANT" = "false" ]; then
+            echo "No solution, code, workflow or tools changes - build and solution validation not required."
           fi
-
-          if [ "$VALIDATE_RESULT" = "failure" ]; then
-            echo "::error::Solution validation failed"
-            exit 1
-          fi
-
           echo "All validation checks passed!"
