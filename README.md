@@ -44,7 +44,7 @@ dotnet build PPDSDemo.sln -c Release
 
 You need:
 
-- a development environment that you can change freely. Importing the solution into a second environment has not been tested yet. It depends on Microsoft's default app icon, from the solution `AppModuleWebResources` 2.5 or later
+- a development environment that you can change freely. The solution needs Microsoft's default app icon, from the solution `AppModuleWebResources` 2.5 or later
 - [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)
 - the [Power Platform CLI](https://aka.ms/PowerPlatformCLI) (`pac`), to pack the solution
 - the PPDS CLI (`ppds`) 2.0 or later
@@ -73,7 +73,7 @@ pac solution pack --zipfile PPDSDemo.zip --folder solutions/PPDSDemo/src --packa
 ./tools/Setup-Demo.ps1 -ProfileName ppds-demo-dev -Environment https://yourorg.crm.dynamics.com -SolutionZip PPDSDemo.zip
 ```
 
-This takes several minutes. The script imports the solution, deploys the plug-in, and loads the ZIP codes and the stores. It never opens a sign-in page and never asks a question.
+This took five and a half minutes in an environment that held nothing of the demo. The script imports the solution, deploys the plug-in, and loads the ZIP codes and the stores. It never opens a sign-in page and never asks a question.
 
 Two things it does reach the whole environment: it publishes all unpublished changes after the import, and it turns on plug-in trace logging for errors if that is off.
 

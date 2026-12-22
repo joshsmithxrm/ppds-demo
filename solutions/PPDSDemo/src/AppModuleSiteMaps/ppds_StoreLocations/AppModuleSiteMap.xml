@@ -12,4 +12,7 @@
       </Group>
     </Area>
   </SiteMap>
+  <LocalizedNames>
+    <LocalizedName description="Store Locations" languagecode="1033" />
+  </LocalizedNames>
 </AppModuleSiteMap>

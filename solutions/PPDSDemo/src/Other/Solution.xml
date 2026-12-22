@@ -88,7 +88,7 @@
       <RootComponent type="1" schemaName="ppds_zipcode" behavior="0" />
       <RootComponent type="62" schemaName="ppds_StoreLocations" behavior="0" />
       <RootComponent type="80" schemaName="ppds_StoreLocations" behavior="0" />
-      <RootComponent type="91" id="{dfac4cf1-dcfd-f111-a2d0-000d3a36ff8b}" schemaName="PPDSDemo.PluginPackage, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" behavior="0" />
+      <RootComponent type="91" id="{49d35514-e9fd-f111-a2d0-000d3a36ff8b}" schemaName="PPDSDemo.PluginPackage, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" behavior="0" />
       <RootComponent type="92" id="{e5ac4cf1-dcfd-f111-a2d0-000d3a36ff8b}" behavior="0" />
       <RootComponent type="92" id="{e8ac4cf1-dcfd-f111-a2d0-000d3a36ff8b}" behavior="0" />
     </RootComponents>
