@@ -49,7 +49,7 @@ ppds auth create --name ppds-demo-dev --environment https://yourorg.crm.dynamics
 ./tools/Setup-Demo.ps1 -ProfileName ppds-demo-dev -Environment https://yourorg.crm.dynamics.com
 ```
 
-The script deploys the plug-in, loads the ZIP codes if they are missing, and replaces all stores with the ones in `data/stores.csv`. It also turns on plug-in trace logging for errors if it is off, because the demonstrations read the trace of a refused store. Run it again at any time to start over. It never asks a question. Sign in first: it doesn't open a sign-in page either, with a CLI built from PPDS `main` or 2.0 and later. The first run takes several minutes.
+The script deploys the plug-in, loads the ZIP codes if they are missing, and replaces all stores with the ones in `data/stores.csv`. It also turns on plug-in trace logging for errors if it is off, because the demonstrations read the trace of a refused store. A trace appears about 15 to 30 seconds after the error, so wait half a minute before you list traces. Run it again at any time to start over. It never asks a question. Sign in first: it doesn't open a sign-in page either, with a CLI built from PPDS `main` or 2.0 and later. The first run takes several minutes.
 
 In an environment that doesn't have the solution yet, pack it first and give it to the script with `-SolutionZip`. This needs the [Power Platform CLI](https://aka.ms/PowerPlatformCLI). Importing this solution into a second environment has not been tested yet. It depends on Microsoft's default app icon, from the solution `AppModuleWebResources` 2.5 or later.
 
