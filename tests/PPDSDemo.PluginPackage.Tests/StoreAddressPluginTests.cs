@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Reflection;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Query;
@@ -80,8 +79,15 @@ public class StoreAddressPluginTests
     private static EntityCollection FindZip(QueryExpression query)
     {
         Assert.Equal("ppds_zipcode", query.EntityName);
+        var condition = Assert.Single(query.Criteria.Conditions);
+        Assert.Equal("ppds_code", condition.AttributeName);
+        Assert.Equal(ConditionOperator.Equal, condition.Operator);
+        Assert.Collection(query.LinkEntities,
+            link => AssertLink(link, "ppds_cityid", "ppds_city", "city", "ppds_name"),
+            link => AssertLink(link, "ppds_stateid", "ppds_state", "state", "ppds_abbreviation"));
+
         var rows = new EntityCollection();
-        if (query.Criteria.Conditions.Single().Values.Single() is "98052")
+        if (Assert.Single(condition.Values) is "98052")
         {
             rows.Entities.Add(new Entity("ppds_zipcode")
             {
@@ -91,6 +97,15 @@ public class StoreAddressPluginTests
         }
 
         return rows;
+    }
+
+    private static void AssertLink(LinkEntity link, string lookup, string table, string alias, string column)
+    {
+        Assert.Equal(lookup, link.LinkFromAttributeName);
+        Assert.Equal(table, link.LinkToEntityName);
+        Assert.Equal(table + "id", link.LinkToAttributeName);
+        Assert.Equal(alias, link.EntityAlias);
+        Assert.Equal(column, Assert.Single(link.Columns.Columns));
     }
 }
 
