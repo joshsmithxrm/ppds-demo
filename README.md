@@ -28,7 +28,8 @@ The project is being rebuilt around a store locator: State, City and ZIP Code ta
 | `src/Console/PPDS.Dataverse.Demo/` | Console app that uses the PPDS .NET packages | Replaced by the SDK demonstration |
 | `src/Shared/PPDSDemo.Entities/` | Generated early-bound classes | Stays, cut to the tables in use |
 | `src/WebResources/` | Account form script | Replaced |
-| `notebooks/`, `scratchpad/`, `scripts/` | Older data samples | Replaced |
+| `notebooks/` | A notebook for VS Code that finds the stores with a wrong address | Stays |
+| `scratchpad/`, `scripts/` | Older data samples | Replaced |
 | `tools/` | Set up and reset the demo, extract and deploy plug-in registrations, generate classes | Stays |
 
 ## Build
@@ -70,7 +71,7 @@ The script deploys the store plug-in, loads the ZIP codes if they are missing, a
 
 | Workflow | Runs |
 |----------|------|
-| `pr-validate.yml` | On every pull request. Builds the code and packs the solution when either changed |
+| `pr-validate.yml` | On every pull request. Builds and tests the code, checks that `registrations.json` matches it, and packs the solution, when either changed |
 | `codeql.yml` | Security scan on code changes and weekly |
 | `ci-build.yml` | By hand. Builds and packs the solution, and deploys nothing |
 | `ci-export.yml`, `cd-qa.yml`, `cd-prod.yml` | Never. They are turned off in GitHub Actions |

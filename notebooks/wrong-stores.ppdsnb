@@ -1,0 +1,25 @@
+{
+  "metadata": {},
+  "cells": [
+    {
+      "kind": "markdown",
+      "source": "# Which stores have an address that doesn't match their ZIP code?\n\nEach store has a ZIP code, a city and a state. The ZIP code tables say which city and state belong to it.\n\nPick an environment, then run the cells from top to bottom. After the stores are corrected, run them again: the list is empty."
+    },
+    {
+      "kind": "markdown",
+      "source": "## How many stores are there?"
+    },
+    {
+      "kind": "sql",
+      "source": "SELECT COUNT(*) AS stores\nFROM ppds_storelocation"
+    },
+    {
+      "kind": "markdown",
+      "source": "## Which ones are wrong?\n\nThe last two columns show what the city and state should be."
+    },
+    {
+      "kind": "sql",
+      "source": "SELECT store.ppds_storenumber, store.ppds_zip, store.ppds_city, store.ppds_state,\n       city.ppds_name AS right_city, state.ppds_abbreviation AS right_state\nFROM ppds_storelocation AS store\nJOIN ppds_zipcode AS zip ON zip.ppds_code = store.ppds_zip\nJOIN ppds_city AS city ON city.ppds_cityid = zip.ppds_cityid\nJOIN ppds_state AS state ON state.ppds_stateid = zip.ppds_stateid\nWHERE store.ppds_city <> city.ppds_name\n   OR store.ppds_state <> state.ppds_abbreviation\nORDER BY store.ppds_storenumber"
+    }
+  ]
+}
