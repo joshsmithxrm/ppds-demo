@@ -51,6 +51,20 @@ function Get-WrongCounts([System.Collections.IDictionary]$Expected) {
     }
 }
 
+function Wait-ForStoreKey {
+    # Dataverse builds the index of a new key in the background, which takes a few minutes. Loading by key fails before that.
+    $until = (Get-Date).AddMinutes(15)
+    while ($true) {
+        $keys = (Invoke-Ppds metadata keys ppds_storelocation --output-format Json | ConvertFrom-Json).data
+        $status = ($keys | Where-Object logicalName -EQ 'ppds_ak_storenumber').entityKeyIndexStatus
+        if ($status -eq 'Active') { return }
+        if (-not $status -or $status -eq 'Failed') { throw "The key ppds_ak_storenumber can't be used: $(if ($status) { $status } else { 'it does not exist' })." }
+        if ((Get-Date) -gt $until) { throw "The key ppds_ak_storenumber is still $status after 15 minutes." }
+        Write-Host "Waiting for the store number key ($status)"
+        Start-Sleep -Seconds 20
+    }
+}
+
 if ($SolutionZip) {
     Write-Host 'Importing the solution'
     Invoke-Ppds solutions import $SolutionZip
@@ -72,6 +86,7 @@ if (Get-WrongCounts $zipData) {
     Invoke-Ppds data import --data (Join-Path $data 'zip-codes.zip') --mode Upsert
 }
 
+Wait-ForStoreKey
 Write-Host 'Loading the stores'
 Invoke-Ppds data truncate --entity ppds_storelocation --force
 # Without the plug-in, which would correct the wrong addresses.
