@@ -8,7 +8,7 @@ This guide covers setting up your local development environment for .NET project
 
 | Requirement                                            | Purpose                                        |
 | ------------------------------------------------------ | ---------------------------------------------- |
-| [.NET SDK 8.0+](https://dotnet.microsoft.com/download) | Building and running .NET projects             |
+| [.NET SDK 10.0+](https://dotnet.microsoft.com/download) | Building and running .NET projects             |
 | Azure AD App Registration                              | Service Principal for Dataverse authentication |
 | Dataverse environment                                  | Target for local testing                       |
 

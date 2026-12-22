@@ -54,6 +54,8 @@ ppds auth create --name ppds-demo-dev --environment https://yourorg.crm.dynamics
 ./tools/Deploy-Plugins.ps1 -Project PPDSDemo.Plugins
 ```
 
+If the environment already has an older `PPDSDemo.Plugins` assembly with `ProcessAccountPlugin`, remove that plug-in type first. This source no longer contains it, and Dataverse is expected to refuse an update that drops a registered type.
+
 Extracting `PPDSDemo.PluginPackage` with the script fails until [power-platform-developer-suite#2290](https://github.com/joshsmithxrm/power-platform-developer-suite/issues/2290) is fixed.
 
 ## Workflows
@@ -63,7 +65,7 @@ Extracting `PPDSDemo.PluginPackage` with the script fails until [power-platform-
 | `pr-validate.yml` | On every pull request. Builds the code and packs the solution when either changed |
 | `codeql.yml` | Security scan on code changes and weekly |
 | `ci-build.yml` | By hand. Builds and packs the solution, and deploys nothing |
-| `ci-export.yml`, `cd-qa.yml`, `cd-prod.yml` | Turned off in GitHub Actions. There is no QA or Production environment behind them |
+| `ci-export.yml`, `cd-qa.yml`, `cd-prod.yml` | Never. They are turned off in GitHub Actions |
 
 Working rules for contributors and agents are in [CLAUDE.md](CLAUDE.md).
 
