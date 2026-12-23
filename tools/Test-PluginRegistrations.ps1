@@ -12,7 +12,13 @@ $package = Join-Path (Split-Path -Parent $PSScriptRoot) 'src/PluginPackages/PPDS
 $committed = Join-Path $package 'registrations.json'
 $extracted = Join-Path $package 'bin/Release/registrations.check.json'
 
-ppds plugins extract --input (Join-Path $package 'bin/Release/ppds_PPDSDemo.PluginPackage.1.0.0.nupkg') --output $extracted --solution PPDSDemo --force
+# The file name holds the version. An older package left by an earlier build would be checked in place of the new one.
+$packages = @(Get-ChildItem -Path (Join-Path $package 'bin/Release/ppds_PPDSDemo.PluginPackage.*.nupkg') -File)
+if ($packages.Count -ne 1) {
+    throw "Expected one plug-in package in $package/bin/Release, found $($packages.Count): $($packages.Name -join ', '). Delete the old ones and build again."
+}
+
+ppds plugins extract --input $packages[0].FullName --output $extracted --solution PPDSDemo --force
 if ($LASTEXITCODE -ne 0) { throw "'ppds plugins extract' failed with exit code $LASTEXITCODE." }
 
 function Get-Registration([string]$Path) {
