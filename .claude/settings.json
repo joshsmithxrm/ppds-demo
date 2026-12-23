@@ -61,8 +61,7 @@
     ],
     "ask": [
       "Bash(git tag -d:*)",
-      "Bash(git tag -fa:*)",
-      "Bash(gh release create:*)"
+      "Bash(git tag -fa:*)"
     ]
   }
 }
