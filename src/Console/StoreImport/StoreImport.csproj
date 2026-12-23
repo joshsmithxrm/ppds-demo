@@ -13,7 +13,7 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.1" />
     <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="10.0.1" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.1" />
-    <PackageReference Include="PPDS.Dataverse" Version="2.0.0-rc.1" />
+    <PackageReference Include="PPDS.Dataverse" Version="2.0.0-rc.2" />
   </ItemGroup>
 
 </Project>
