@@ -1,8 +1,9 @@
 # =============================================================================
 # PR: Validate Solution
 # =============================================================================
-# Validates that the Power Platform solution can be packed successfully,
-# builds and tests .NET code, and optionally runs the Solution Checker.
+# Builds and tests the .NET code, checks the plug-in registrations, and packs
+# the solution as managed and unmanaged, with dotnet, pac and ppds called
+# directly.
 #
 # Triggers:
 #   - Every pull request to main
@@ -21,14 +22,14 @@
 #
 # Validation checks:
 #   - .NET code builds successfully (plugins, etc.)
-#   - Unit tests pass (if present)
+#   - Unit tests pass
 #   - registrations.json matches the plug-in's attributes
-#   - The plug-in package and both packed solutions contain the plug-in
-#   - Managed solution can be packed from source
-#   - Unmanaged solution can be packed from source
-#   - (Optional) Solution Checker quality analysis
+#   - Exactly one plug-in package was built, and both packed solutions
+#     contain the plug-in
+#   - Managed and unmanaged solution can be packed from source
 #
-# This catches code, structural, and quality issues before they reach main.
+# The Solution Checker is not part of this check. It needs a sign-in to an
+# environment, and no workflow in this repository has one.
 #
 # =============================================================================
 
@@ -45,10 +46,6 @@ on:
   # Manual trigger
   workflow_dispatch:
     inputs:
-      solution_name:
-        description: 'Solution unique name'
-        required: true
-        default: 'PPDSDemo'
       build_code:
         description: 'Build .NET code (plugins, etc.)'
         required: false
@@ -65,33 +62,16 @@ on:
         options:
           - 'true'
           - 'false'
-      run_solution_checker:
-        description: 'Run Solution Checker analysis'
-        required: false
-        default: 'true'
-        type: choice
-        options:
-          - 'true'
-          - 'false'
-      checker_fail_level:
-        description: 'Solution Checker failure threshold'
-        required: false
-        default: 'High'
-        type: choice
-        options:
-          - 'Critical'
-          - 'High'
-          - 'Medium'
-          - 'Low'
 
 env:
-  SOLUTION_NAME: ${{ github.event.inputs.solution_name || 'PPDSDemo' }}
+  SOLUTION_NAME: PPDSDemo
   SOLUTION_BASE_FOLDER: solutions/PPDSDemo/src
   SOLUTION_EXPORT_FOLDER: solutions/exports
+  DOTNET_SOLUTION: PPDSDemo.sln
+  PLUGIN_PACKAGE_ID: ppds_PPDSDemo.PluginPackage
+  PLUGIN_PACKAGE_FOLDER: src/PluginPackages/PPDSDemo.PluginPackage/bin/Release
   BUILD_CODE: ${{ github.event.inputs.build_code || 'true' }}
   RUN_TESTS: ${{ github.event.inputs.run_tests || 'true' }}
-  RUN_CHECKER: ${{ github.event.inputs.run_solution_checker || 'true' }}
-  CHECKER_LEVEL: ${{ github.event.inputs.checker_fail_level || 'High' }}
 
 jobs:
   # ============================================
@@ -191,56 +171,40 @@ jobs:
     if: ${{ needs.changes.outputs.relevant == 'true' && github.event.inputs.build_code != 'false' }}
 
     outputs:
-      build-succeeded: ${{ steps.build.outputs.build-succeeded }}
-      test-succeeded: ${{ steps.build.outputs.test-succeeded }}
-      classic-assembly: ${{ steps.build.outputs.classic-assembly-path }}
+      build-succeeded: ${{ steps.build.outputs.succeeded }}
+      test-succeeded: ${{ steps.test.outputs.succeeded }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Detect .NET solution
-        id: detect
-        run: |
-          SLN_PATH=$(find . -maxdepth 1 -name "*.sln" | head -1 || echo "")
-          if [ -n "$SLN_PATH" ] && [ -f "$SLN_PATH" ]; then
-            echo "Found .NET solution: $SLN_PATH"
-            echo "has-solution=true" >> $GITHUB_OUTPUT
-            echo "solution-path=$SLN_PATH" >> $GITHUB_OUTPUT
-          else
-            echo "No .NET solution found"
-            echo "has-solution=false" >> $GITHUB_OUTPUT
-          fi
-
-      # The build action installs .NET 8 only. global.json asks for SDK 10.
+      # global.json asks for SDK 10.
       - name: Setup .NET SDK
-        if: steps.detect.outputs.has-solution == 'true'
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.x'
 
       - name: Build .NET solution
         id: build
-        if: steps.detect.outputs.has-solution == 'true'
-        uses: joshsmithxrm/ppds-alm/.github/actions/build-solution@v1
-        with:
-          solution-path: ${{ steps.detect.outputs.solution-path }}
-          configuration: Release
-          run-tests: ${{ env.RUN_TESTS }}
+        run: |
+          dotnet build "$DOTNET_SOLUTION" --configuration Release
+          echo "succeeded=true" >> "$GITHUB_OUTPUT"
+
+      - name: Run unit tests
+        id: test
+        if: env.RUN_TESTS == 'true'
+        run: |
+          # Without this setting, dotnet test succeeds when it finds no tests.
+          dotnet test "$DOTNET_SOLUTION" --configuration Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
+          echo "succeeded=true" >> "$GITHUB_OUTPUT"
 
       - name: Check that registrations.json matches the plug-in's attributes
-        if: steps.detect.outputs.has-solution == 'true'
         shell: pwsh
         run: |
           dotnet tool install PPDS.Cli --version 1.4.2 --tool-path "$env:RUNNER_TEMP/ppds"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:PATH = "$env:RUNNER_TEMP/ppds" + [IO.Path]::PathSeparator + $env:PATH
           ./tools/Test-PluginRegistrations.ps1
-
-      - name: Skip notification
-        if: steps.detect.outputs.has-solution != 'true'
-        run: |
-          echo "::notice::No .NET solution found - skipping code build"
 
   # ============================================
   # Job 3: Validate Solution Structure
@@ -254,206 +218,98 @@ jobs:
     # changed (or when 'changes' did not succeed, leaving the output empty).
     if: always() && needs.changes.outputs.relevant == 'true'
 
-    outputs:
-      managed-path: ${{ steps.pack-managed.outputs.solution-path }}
-      checker-passed: ${{ steps.check.outputs.passed }}
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Setup PAC CLI
-        uses: joshsmithxrm/ppds-alm/.github/actions/setup-pac-cli@v1
-
-      # Build and copy plugin components if build succeeded
       - name: Setup .NET SDK
-        if: needs.build-code.outputs.build-succeeded == 'true'
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.x'
 
-      - name: Build .NET solution
-        id: build-local
+      - name: Install Power Platform CLI
+        run: |
+          dotnet tool install --global Microsoft.PowerApps.CLI.Tool
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      # The plug-in package is not in source control. Build it and put it where the solution expects it.
+      - name: Build the plug-in package into the solution folder
         if: needs.build-code.outputs.build-succeeded == 'true'
-        uses: joshsmithxrm/ppds-alm/.github/actions/build-solution@v1
-        with:
-          configuration: Release
-          run-tests: 'false'
+        run: |
+          dotnet build "$DOTNET_SOLUTION" --configuration Release
+          shopt -s nullglob
+          packages=("$PLUGIN_PACKAGE_FOLDER/$PLUGIN_PACKAGE_ID".*.nupkg)
+          if [ "${#packages[@]}" -ne 1 ]; then
+            echo "::error::Expected one plug-in package in $PLUGIN_PACKAGE_FOLDER, found ${#packages[@]}: ${packages[*]}"
+            exit 1
+          fi
+          target="$SOLUTION_BASE_FOLDER/pluginpackages/$PLUGIN_PACKAGE_ID"
+          if [ ! -d "$target" ]; then
+            echo "::error::The solution has no plug-in package folder: $target"
+            exit 1
+          fi
+          mkdir -p "$target/package"
+          cp "${packages[0]}" "$target/package/$PLUGIN_PACKAGE_ID.nupkg"
 
-      - name: Copy plugin assemblies (classic)
-        if: needs.build-code.outputs.build-succeeded == 'true' && steps.build-local.outputs.classic-assembly-path != ''
-        uses: joshsmithxrm/ppds-alm/.github/actions/copy-plugin-assemblies@v1
-        with:
-          source-assembly: ${{ steps.build-local.outputs.classic-assembly-path }}
-          solution-folder: ${{ env.SOLUTION_BASE_FOLDER }}
-
-      - name: Copy plugin packages (modern)
-        if: needs.build-code.outputs.build-succeeded == 'true' && steps.build-local.outputs.plugin-package-path != ''
-        uses: joshsmithxrm/ppds-alm/.github/actions/copy-plugin-packages@v1
-        with:
-          source-package: ${{ steps.build-local.outputs.plugin-package-path }}
-          solution-folder: ${{ env.SOLUTION_BASE_FOLDER }}
-
-      - name: Validate managed solution can be packed
-        id: pack-managed
-        uses: joshsmithxrm/ppds-alm/.github/actions/pack-solution@v1
-        with:
-          solution-folder: ${{ env.SOLUTION_BASE_FOLDER }}
-          solution-name: ${{ env.SOLUTION_NAME }}
-          output-folder: ${{ env.SOLUTION_EXPORT_FOLDER }}
-          package-type: Managed
-
-      - name: Validate unmanaged solution can be packed
-        id: pack-unmanaged
-        uses: joshsmithxrm/ppds-alm/.github/actions/pack-solution@v1
-        with:
-          solution-folder: ${{ env.SOLUTION_BASE_FOLDER }}
-          solution-name: ${{ env.SOLUTION_NAME }}
-          output-folder: ${{ env.SOLUTION_EXPORT_FOLDER }}
-          package-type: Unmanaged
+      - name: Pack the solution as managed and unmanaged
+        id: pack
+        run: |
+          mkdir -p "$SOLUTION_EXPORT_FOLDER"
+          for type in managed unmanaged; do
+            pac solution pack --zipfile "$SOLUTION_EXPORT_FOLDER/${SOLUTION_NAME}_$type.zip" \
+              --folder "$SOLUTION_BASE_FOLDER" --packagetype "${type^}"
+            echo "$type=$SOLUTION_EXPORT_FOLDER/${SOLUTION_NAME}_$type.zip" >> "$GITHUB_OUTPUT"
+          done
 
       - name: Verify packed solutions
         id: verify
+        env:
+          MANAGED_PATH: ${{ steps.pack.outputs.managed }}
+          UNMANAGED_PATH: ${{ steps.pack.outputs.unmanaged }}
         run: |
-          echo "Checking packed solutions..."
-          ls -la ${{ env.SOLUTION_EXPORT_FOLDER }}/
-
-          MANAGED_PATH="${{ steps.pack-managed.outputs.solution-path }}"
-          UNMANAGED_PATH="${{ steps.pack-unmanaged.outputs.solution-path }}"
-
-          if [ ! -f "$MANAGED_PATH" ]; then
-            echo "::error::Managed solution pack failed - file not created: $MANAGED_PATH"
-            exit 1
-          fi
-
-          if [ ! -f "$UNMANAGED_PATH" ]; then
-            echo "::error::Unmanaged solution pack failed - file not created: $UNMANAGED_PATH"
-            exit 1
-          fi
-
-          MANAGED_SIZE=$(stat -c%s "$MANAGED_PATH" 2>/dev/null || stat -f%z "$MANAGED_PATH")
-          UNMANAGED_SIZE=$(stat -c%s "$UNMANAGED_PATH" 2>/dev/null || stat -f%z "$UNMANAGED_PATH")
-
           # Packing succeeds without the plug-in, and with a plug-in package that is empty.
-          if [ "$BUILD_CODE" != "false" ]; then
-            for SOLUTION in "$MANAGED_PATH" "$UNMANAGED_PATH"; do
+          for SOLUTION in "$MANAGED_PATH" "$UNMANAGED_PATH"; do
+            if [ ! -f "$SOLUTION" ]; then
+              echo "::error::Solution pack failed - file not created: $SOLUTION"
+              exit 1
+            fi
+            if [ "$BUILD_CODE" != "false" ]; then
               rm -f "$RUNNER_TEMP/plugin.nupkg"
               unzip -p "$SOLUTION" "pluginpackages/*.nupkg" > "$RUNNER_TEMP/plugin.nupkg" || true
               if ! unzip -l "$RUNNER_TEMP/plugin.nupkg" "lib/net462/PPDSDemo.PluginPackage.dll" > /dev/null 2>&1; then
                 echo "::error::$SOLUTION does not contain the plug-in PPDSDemo.PluginPackage.dll"
                 exit 1
               fi
-            done
-          fi
-
-          echo "Managed solution size: $MANAGED_SIZE bytes"
-          echo "Unmanaged solution size: $UNMANAGED_SIZE bytes"
-          echo ""
-          echo "Both managed and unmanaged solutions packed successfully!"
-
-          # Output for summary
-          echo "managed_size=$MANAGED_SIZE" >> $GITHUB_OUTPUT
-          echo "unmanaged_size=$UNMANAGED_SIZE" >> $GITHUB_OUTPUT
-
-      # Run Solution Checker (anonymous mode - no auth required)
-      - name: Run Solution Checker
-        id: check
-        if: env.RUN_CHECKER == 'true'
-        uses: joshsmithxrm/ppds-alm/.github/actions/check-solution@v1
-        with:
-          solution-path: ${{ steps.pack-managed.outputs.solution-path }}
-          fail-on-level: ${{ env.CHECKER_LEVEL }}
-          geography: unitedstates
-        continue-on-error: true
+            fi
+          done
+          echo "managed_size=$(stat -c%s "$MANAGED_PATH")" >> "$GITHUB_OUTPUT"
+          echo "unmanaged_size=$(stat -c%s "$UNMANAGED_PATH")" >> "$GITHUB_OUTPUT"
 
       - name: Validation summary
+        env:
+          BUILD_STATUS: ${{ needs.build-code.outputs.build-succeeded }}
+          TEST_STATUS: ${{ needs.build-code.outputs.test-succeeded }}
+          MANAGED_SIZE: ${{ steps.verify.outputs.managed_size }}
+          UNMANAGED_SIZE: ${{ steps.verify.outputs.unmanaged_size }}
+          PR_NUMBER: ${{ github.event.pull_request.number || 'N/A' }}
         run: |
-          echo "## PR Validation Summary" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-
-          # Code Build Section
-          echo "### Code Build & Tests" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
-          echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
-
-          BUILD_STATUS="${{ needs.build-code.outputs.build-succeeded }}"
-          TEST_STATUS="${{ needs.build-code.outputs.test-succeeded }}"
-
-          if [ "${{ env.BUILD_CODE }}" = "false" ]; then
-            echo "| .NET Build | Skipped |" >> $GITHUB_STEP_SUMMARY
-          elif [ "$BUILD_STATUS" = "true" ]; then
-            echo "| .NET Build | **Passed** |" >> $GITHUB_STEP_SUMMARY
-          elif [ -z "$BUILD_STATUS" ]; then
-            echo "| .NET Build | Skipped (no .sln) |" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "| .NET Build | **Failed** |" >> $GITHUB_STEP_SUMMARY
-          fi
-
-          if [ "${{ env.RUN_TESTS }}" = "false" ]; then
-            echo "| Unit Tests | Skipped |" >> $GITHUB_STEP_SUMMARY
-          elif [ "$TEST_STATUS" = "true" ]; then
-            echo "| Unit Tests | **Passed** |" >> $GITHUB_STEP_SUMMARY
-          elif [ "$TEST_STATUS" = "skipped" ]; then
-            echo "| Unit Tests | Skipped (no tests) |" >> $GITHUB_STEP_SUMMARY
-          elif [ -z "$TEST_STATUS" ]; then
-            echo "| Unit Tests | N/A |" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "| Unit Tests | **Failed** |" >> $GITHUB_STEP_SUMMARY
-          fi
-
-          echo "" >> $GITHUB_STEP_SUMMARY
-
-          # Solution Packing Section
-          echo "### Solution Packing" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Check | Status | Size |" >> $GITHUB_STEP_SUMMARY
-          echo "|-------|--------|------|" >> $GITHUB_STEP_SUMMARY
-          echo "| Pack Managed | **Passed** | ${{ steps.verify.outputs.managed_size }} bytes |" >> $GITHUB_STEP_SUMMARY
-          echo "| Pack Unmanaged | **Passed** | ${{ steps.verify.outputs.unmanaged_size }} bytes |" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-
-          # Solution Checker Section
-          echo "### Solution Checker" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-
-          if [ "${{ env.RUN_CHECKER }}" != "true" ]; then
-            echo "_Solution Checker was disabled_" >> $GITHUB_STEP_SUMMARY
-          else
-            CHECKER_PASSED="${{ steps.check.outputs.passed }}"
-            if [ "$CHECKER_PASSED" = "true" ]; then
-              echo "**Status: PASSED** (threshold: ${{ env.CHECKER_LEVEL }})" >> $GITHUB_STEP_SUMMARY
-            elif [ -z "$CHECKER_PASSED" ]; then
-              echo "**Status: ERROR** (checker may have failed to run)" >> $GITHUB_STEP_SUMMARY
-            else
-              echo "**Status: FAILED** (threshold: ${{ env.CHECKER_LEVEL }})" >> $GITHUB_STEP_SUMMARY
-            fi
-            echo "" >> $GITHUB_STEP_SUMMARY
-
-            echo "| Severity | Count |" >> $GITHUB_STEP_SUMMARY
-            echo "|----------|-------|" >> $GITHUB_STEP_SUMMARY
-            echo "| Critical | ${{ steps.check.outputs.critical-count || '0' }} |" >> $GITHUB_STEP_SUMMARY
-            echo "| High | ${{ steps.check.outputs.high-count || '0' }} |" >> $GITHUB_STEP_SUMMARY
-            echo "| Medium | ${{ steps.check.outputs.medium-count || '0' }} |" >> $GITHUB_STEP_SUMMARY
-            echo "| Low | ${{ steps.check.outputs.low-count || '0' }} |" >> $GITHUB_STEP_SUMMARY
-            echo "| Informational | ${{ steps.check.outputs.informational-count || '0' }} |" >> $GITHUB_STEP_SUMMARY
-          fi
-
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "---" >> $GITHUB_STEP_SUMMARY
-          echo "Solution: **${{ env.SOLUTION_NAME }}**" >> $GITHUB_STEP_SUMMARY
-          echo "PR: #${{ github.event.pull_request.number || 'N/A' }}" >> $GITHUB_STEP_SUMMARY
-
-      - name: Fail if Solution Checker failed
-        if: env.RUN_CHECKER == 'true' && steps.check.outputs.passed == 'false'
-        run: |
-          echo "::error::Solution Checker found issues exceeding the ${{ env.CHECKER_LEVEL }} threshold"
-          echo "Please review the Solution Checker results above and address the issues."
-          exit 1
+          status() { if [ "$1" = "false" ]; then echo "Skipped"; elif [ "$2" = "true" ]; then echo "**Passed**"; else echo "**Failed**"; fi; }
+          {
+            echo "## PR Validation Summary"
+            echo ""
+            echo "| Check | Status |"
+            echo "|-------|--------|"
+            echo "| .NET Build | $(status "$BUILD_CODE" "$BUILD_STATUS") |"
+            echo "| Unit Tests | $(status "$RUN_TESTS" "$TEST_STATUS") |"
+            echo "| Pack Managed | **Passed** ($MANAGED_SIZE bytes) |"
+            echo "| Pack Unmanaged | **Passed** ($UNMANAGED_SIZE bytes) |"
+            echo ""
+            echo "Solution: **$SOLUTION_NAME**, PR: #$PR_NUMBER"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Clean up
         if: always()
-        run: rm -rf ${{ env.SOLUTION_EXPORT_FOLDER }}
+        run: rm -rf "$SOLUTION_EXPORT_FOLDER"
 
   # ============================================
   # Job 4: Final Status Check
