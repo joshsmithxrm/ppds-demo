@@ -72,24 +72,13 @@ catch (DataverseConnectionException error)
     return 1;
 }
 
-// Dataverse refuses a whole batch when one row in it is refused. Send the rows of those batches one at a time, so that
-// only the bad rows are left out.
-var saved = result.SuccessCount;
-var refused = new List<(Store Store, string Reason)>();
-var retry = result.Errors.Select(error => error.Index).Distinct().Order().ToList();
-if (retry.Count > 0)
+// Only the bad rows are left out: the package saves the other rows of their batches.
+foreach (var error in result.Errors)
 {
-    var single = await bulk.UpsertMultipleAsync(Table, retry.Select(index => rows[index]), new BulkOperationOptions { BatchSize = 1 }, cancellationToken: stop.Token);
-    saved += single.SuccessCount;
-    refused.AddRange(single.Errors.Select(error => (stores[retry[error.Index]], error.Message)));
+    Console.Error.WriteLine($"Refused {stores[error.Index].ppds_storenumber}: {error.Message}");
 }
 
-foreach (var (store, reason) in refused)
-{
-    Console.Error.WriteLine($"Refused {store.ppds_storenumber}: {reason}");
-}
-
-Console.WriteLine($"{stores.Count} read, {saved} saved, {refused.Count} refused, {clock.Elapsed.TotalSeconds:F1} s");
-return saved == stores.Count ? 0 : 1;
+Console.WriteLine($"{stores.Count} read, {result.SuccessCount} saved, {result.Errors.Count} refused, {clock.Elapsed.TotalSeconds:F1} s");
+return result.SuccessCount == stores.Count ? 0 : 1;
 
 record Store(string ppds_storenumber, string ppds_name, string ppds_zip);

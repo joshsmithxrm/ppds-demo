@@ -13,7 +13,8 @@
       8. Checks that exactly the stores in data/wrong-stores.csv have a wrong address. If not, it loads the ZIP codes
          again, which undoes changes to them, and checks once more.
 
-    It never opens a sign-in page and never asks a question: it stops with an error instead.
+    It never opens a sign-in page: it stops with an error instead. For an environment that isn't a sandbox, developer or
+    trial environment, ppds asks for its address before the first write.
     It deletes every row of ppds_storelocation, and no other row, and the column ppds_phone with its values.
 
     Two things reach further than the demo. Trace logging is a setting of the whole environment. With -SolutionZip the
@@ -148,7 +149,7 @@ if ('ppds_phone' -in $columns) {
     # The column can't be deleted while a form still shows it.
     $forms = (Invoke-Ppds forms list --entity ppds_storelocation --output-format Json | ConvertFrom-Json).data
     $form = ($forms | Where-Object formTypeName -EQ 'Main').id
-    $fields = Invoke-Ppds forms get --entity ppds_storelocation --form $form --raw
+    $fields = Invoke-Ppds forms get --entity ppds_storelocation --form $form --raw --unpublished
     if ("$fields" -match 'datafieldname="ppds_phone"') {
         Invoke-Ppds forms remove-field --entity ppds_storelocation --form $form --field ppds_phone --solution PPDSDemo --publish
     }

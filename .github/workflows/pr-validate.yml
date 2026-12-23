@@ -14,7 +14,7 @@
 #   always reports. The 'changes' job diffs the PR against its base; the
 #   build and solution jobs run only when a relevant path changed:
 #     solutions/PPDSDemo/src/**, src/**, tests/**, *.sln, global.json,
-#     **/*.csproj, .github/**, tools/**
+#     **/*.csproj, nuget.config, .github/**, tools/**
 #   Dependency review runs on every PR. A PR that touches
 #   only other files (docs, README, CLAUDE.md, .claude/**) skips the build
 #   and solution jobs and "Validation Status" passes.
@@ -104,8 +104,8 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           #   solutions/PPDSDemo/src/**  src/**  tests/**  .github/**  tools/**
-          #   *.sln, global.json (repository root only)   **/*.csproj (anywhere)
-          RELEVANT_PATHS: '^(solutions/PPDSDemo/src/|src/|tests/|\.github/|tools/)|^[^/]+\.sln$|^global\.json$|\.csproj$'
+          #   *.sln, global.json, nuget.config (repository root only)   **/*.csproj (anywhere)
+          RELEVANT_PATHS: '^(solutions/PPDSDemo/src/|src/|tests/|\.github/|tools/)|^[^/]+\.sln$|^(global\.json|nuget\.config)$|\.csproj$'
         run: |
           if [ "$EVENT_NAME" != "pull_request" ]; then
             echo "Not a pull request ($EVENT_NAME) - running all validation jobs"

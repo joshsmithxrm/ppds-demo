@@ -24,7 +24,9 @@ if ($named -ne $packages[0].Name) {
     throw "registrations.json names $named, but the build made $($packages[0].Name). Run tools/Extract-PluginRegistrations.ps1 -Project PPDSDemo.PluginPackage -Build and commit the result."
 }
 
-ppds plugins extract --input $packages[0].FullName --output $extracted --solution PPDSDemo --overwrite
+# An existing file would pass its registration version on to the new one.
+Remove-Item $extracted -ErrorAction Ignore
+ppds plugins extract --input $packages[0].FullName --output $extracted --solution PPDSDemo
 if ($LASTEXITCODE -ne 0) { throw "'ppds plugins extract' failed with exit code $LASTEXITCODE." }
 
 function Get-Registration([string]$Path) {
@@ -33,10 +35,12 @@ function Get-Registration([string]$Path) {
         $assembly.PSObject.Properties.Remove('packagePath')
         $assembly.PSObject.Properties.Remove('packageContentSha256')
     }
-    ConvertTo-Json $registration.assemblies -Depth 20
+    # The registration version decides whether a deploy resets the settings that the file leaves out.
+    $registration | Select-Object version, assemblies | ConvertTo-Json -Depth 20
 }
 
-$difference = Compare-Object ((Get-Registration $committed) -split '\r?\n') ((Get-Registration $extracted) -split '\r?\n')
+# SyncWindow 0 compares line by line. Without it, a setting that moved to another step would not be noticed.
+$difference = Compare-Object ((Get-Registration $committed) -split '\r?\n') ((Get-Registration $extracted) -split '\r?\n') -CaseSensitive -SyncWindow 0
 if ($difference) {
     $difference | ForEach-Object { Write-Host "$(if ($_.SideIndicator -eq '=>') { 'code:     ' } else { 'committed:' }) $($_.InputObject.Trim())" }
     throw 'registrations.json is out of date. Run tools/Extract-PluginRegistrations.ps1 -Project PPDSDemo.PluginPackage -Build and commit the result.'

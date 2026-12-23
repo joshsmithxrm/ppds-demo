@@ -9,25 +9,25 @@ connections. The plug-in fills in each city and state.
 
 ## Settings
 
-Give them as user secrets, as below, or as environment variables with `__` in place of `:`.
+Give them as user secrets, as below, or as environment variables with `__` in place of `:`. Run every command on this
+page from the root of the repository.
 
 ```powershell
-cd src/Console/StoreImport
-dotnet user-secrets set "Dataverse:Url" "https://yourorg.crm.dynamics.com"
-dotnet user-secrets set "Dataverse:TenantId" "<tenant id>"
-dotnet user-secrets set "Dataverse:Connections:0:Name" "StoreImport"
-dotnet user-secrets set "Dataverse:Connections:0:ClientId" "<application id>"
+dotnet user-secrets set --project src/Console/StoreImport "Dataverse:Url" "https://yourorg.crm.dynamics.com"
+dotnet user-secrets set --project src/Console/StoreImport "Dataverse:TenantId" "<tenant id>"
+dotnet user-secrets set --project src/Console/StoreImport "Dataverse:Connections:0:Name" "StoreImport"
+dotnet user-secrets set --project src/Console/StoreImport "Dataverse:Connections:0:ClientId" "<application id>"
 ```
 
 Then one of these:
 
 ```powershell
 # A client secret
-dotnet user-secrets set "Dataverse:Connections:0:ClientSecret" "<secret>"
+dotnet user-secrets set --project src/Console/StoreImport "Dataverse:Connections:0:ClientSecret" "<secret>"
 
 # A certificate in your personal Windows certificate store
-dotnet user-secrets set "Dataverse:Connections:0:AuthType" "Certificate"
-dotnet user-secrets set "Dataverse:Connections:0:CertificateThumbprint" "<thumbprint>"
+dotnet user-secrets set --project src/Console/StoreImport "Dataverse:Connections:0:AuthType" "Certificate"
+dotnet user-secrets set --project src/Console/StoreImport "Dataverse:Connections:0:CertificateThumbprint" "<thumbprint>"
 ```
 
 ## Run it

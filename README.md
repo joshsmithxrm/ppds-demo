@@ -71,7 +71,7 @@ pac solution pack --zipfile PPDSDemo.zip --folder solutions/PPDSDemo/src --packa
 ./tools/Setup-Demo.ps1 -ProfileName ppds-demo-dev -Environment https://yourorg.crm.dynamics.com -SolutionZip PPDSDemo.zip
 ```
 
-This took five and a half minutes in an environment that held nothing of the demo. The script imports the solution, deploys the plug-in, and loads the ZIP codes and the stores. It never opens a sign-in page and never asks a question.
+This took five and a half minutes in an environment that held nothing of the demo. The script imports the solution, deploys the plug-in, and loads the ZIP codes and the stores. It never opens a sign-in page.
 
 Two things it does reach the whole environment: it publishes all unpublished changes after the import, and it turns on plug-in trace logging for errors if that is off.
 
