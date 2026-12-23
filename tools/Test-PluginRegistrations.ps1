@@ -18,6 +18,12 @@ if ($packages.Count -ne 1) {
     throw "Expected one plug-in package in $package/bin/Release, found $($packages.Count): $($packages.Name -join ', '). Delete the old ones and build again."
 }
 
+# 'ppds plugins deploy' opens the package that registrations.json names, so a new version needs a new extract.
+$named = Split-Path -Leaf (Get-Content -LiteralPath $committed -Raw | ConvertFrom-Json).assemblies[0].packagePath
+if ($named -ne $packages[0].Name) {
+    throw "registrations.json names $named, but the build made $($packages[0].Name). Run tools/Extract-PluginRegistrations.ps1 -Project PPDSDemo.PluginPackage -Build and commit the result."
+}
+
 ppds plugins extract --input $packages[0].FullName --output $extracted --solution PPDSDemo --force
 if ($LASTEXITCODE -ne 0) { throw "'ppds plugins extract' failed with exit code $LASTEXITCODE." }
 

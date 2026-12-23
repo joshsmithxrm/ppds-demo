@@ -6,8 +6,8 @@ here today and what will be replaced; add only what a demonstration uses.
 
 ## Build and test
 
-CI builds through the `build-solution` action in `ppds-alm` and packs through its `pack-solution`
-action; this repo does not show the exact commands those actions run. Local equivalents:
+CI builds, tests and packs with `dotnet`, `pac` and `ppds` directly; the commands are in `pr-validate.yml`.
+To build and test locally:
 
 ```
 dotnet restore PPDSDemo.sln

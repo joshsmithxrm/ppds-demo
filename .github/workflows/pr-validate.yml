@@ -194,7 +194,8 @@ jobs:
         id: test
         if: env.RUN_TESTS == 'true'
         run: |
-          dotnet test "$DOTNET_SOLUTION" --configuration Release --no-build
+          # Without this setting, dotnet test succeeds when it finds no tests.
+          dotnet test "$DOTNET_SOLUTION" --configuration Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
           echo "succeeded=true" >> "$GITHUB_OUTPUT"
 
       - name: Check that registrations.json matches the plug-in's attributes
