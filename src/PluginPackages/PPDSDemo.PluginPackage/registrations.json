@@ -1,13 +1,13 @@
 {
-  "$schema": "https://raw.githubusercontent.com/joshsmithxrm/power-platform-developer-suite/main/schemas/v1/plugin-registration.schema.json",
-  "version": "1.0",
-  "generatedAt": "2026-12-22T05:38:27Z",
+  "$schema": "https://raw.githubusercontent.com/joshsmithxrm/power-platform-developer-suite/main/schemas/v2/plugin-registration.schema.json",
+  "version": "2.0",
+  "generatedAt": "2026-12-23T10:17:25Z",
   "assemblies": [
     {
       "name": "PPDSDemo.PluginPackage",
       "type": "Nuget",
       "packagePath": "bin/Release/ppds_PPDSDemo.PluginPackage.1.0.0.nupkg",
-      "packageContentSha256": "3b88471bbe5ef3f01f3a4004530abe482ff75408c9f6cac9f1d469e657443eef",
+      "packageContentSha256": "59383711c7a5d35223b80ee9de517ca2575c758549a3765c06e89579d4d80b1f",
       "solution": "PPDSDemo",
       "allTypeNames": [
         "PPDSDemo.PluginPackage.StoreAddressPlugin"

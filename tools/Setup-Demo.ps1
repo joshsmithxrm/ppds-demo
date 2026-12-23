@@ -123,12 +123,15 @@ if ($SolutionZip) {
 }
 
 Write-Host 'Deploying the plug-in'
-dotnet build $package -c Release --nologo -v q
-if ($LASTEXITCODE -ne 0) { throw "The build failed with exit code $LASTEXITCODE." }
-$nupkg = Join-Path $package 'bin/Release/ppds_PPDSDemo.PluginPackage.1.0.0.nupkg'
 # Written next to the package, not over the committed file, because the package's hash changes with every build.
 $registrations = Join-Path $package 'bin/Release/registrations.json'
-ppds plugins extract --input $nupkg --output $registrations --solution PPDSDemo --force
+# The package's file name holds its version, so an earlier version would stay next to the new one.
+Remove-Item (Join-Path $package 'bin/Release/*.nupkg'), $registrations -ErrorAction Ignore
+dotnet build $package -c Release --nologo -v q
+if ($LASTEXITCODE -ne 0) { throw "The build failed with exit code $LASTEXITCODE." }
+$nupkg = @(Get-ChildItem (Join-Path $package 'bin/Release/ppds_PPDSDemo.PluginPackage.*.nupkg') -File)
+if ($nupkg.Count -ne 1) { throw "Expected one plug-in package in $package/bin/Release, found $($nupkg.Count)." }
+ppds plugins extract --input $nupkg[0].FullName --output $registrations --solution PPDSDemo
 if ($LASTEXITCODE -ne 0) { throw "'ppds plugins extract' failed with exit code $LASTEXITCODE." }
 Invoke-Ppds plugins deploy --config $registrations
 

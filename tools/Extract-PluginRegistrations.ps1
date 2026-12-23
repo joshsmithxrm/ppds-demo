@@ -17,13 +17,15 @@ if (-not $cli) {
 }
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-if ($Build) {
-    dotnet build $repoRoot -c Release --nologo -v q
-    if ($LASTEXITCODE -ne 0) { throw "Build failed with exit code $LASTEXITCODE." }
-}
-
 $projects = [ordered]@{
     'PPDSDemo.PluginPackage' = 'src/PluginPackages/PPDSDemo.PluginPackage'
+}
+
+if ($Build) {
+    # The package's file name holds its version, so an earlier version would stay next to the new one.
+    foreach ($directory in $projects.Values) { Remove-Item (Join-Path $repoRoot "$directory/bin/Release/*.nupkg") -ErrorAction Ignore }
+    dotnet build $repoRoot -c Release --nologo -v q
+    if ($LASTEXITCODE -ne 0) { throw "Build failed with exit code $LASTEXITCODE." }
 }
 
 foreach ($name in $projects.Keys) {
@@ -40,7 +42,7 @@ foreach ($name in $projects.Keys) {
     $outputPath = Join-Path $directory 'registrations.json'
     $tempPath = Join-Path $directory ([System.IO.Path]::GetRandomFileName())
     try {
-        & $cli.Source plugins extract --input $artifact --output $tempPath --solution PPDSDemo --force
+        & $cli.Source plugins extract --input $artifact --output $tempPath --solution PPDSDemo
         if ($LASTEXITCODE -ne 0) { throw "Extraction failed for $name (ppds exit code $LASTEXITCODE)." }
 
         $registration = Get-Content -LiteralPath $tempPath -Raw | ConvertFrom-Json

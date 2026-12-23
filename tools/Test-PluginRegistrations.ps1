@@ -24,7 +24,7 @@ if ($named -ne $packages[0].Name) {
     throw "registrations.json names $named, but the build made $($packages[0].Name). Run tools/Extract-PluginRegistrations.ps1 -Project PPDSDemo.PluginPackage -Build and commit the result."
 }
 
-ppds plugins extract --input $packages[0].FullName --output $extracted --solution PPDSDemo --force
+ppds plugins extract --input $packages[0].FullName --output $extracted --solution PPDSDemo --overwrite
 if ($LASTEXITCODE -ne 0) { throw "'ppds plugins extract' failed with exit code $LASTEXITCODE." }
 
 function Get-Registration([string]$Path) {
