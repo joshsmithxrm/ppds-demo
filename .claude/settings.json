@@ -60,37 +60,9 @@
       "Bash(su:*)"
     ],
     "ask": [
-      "Bash(rm -rf:*)",
-      "Bash(rm -fr:*)",
-      "Bash(rm:*)",
-      "Bash(del:*)",
-      "Bash(rmdir:*)",
-      "Bash(Remove-Item:*)",
-      "Bash(git pull:*)",
-      "Bash(git merge:*)",
-      "Bash(git rebase:*)",
-      "Bash(git reset:*)",
-      "Bash(git restore:*)",
-      "Bash(git cherry-pick:*)",
-      "Bash(git revert:*)",
-      "Bash(git apply:*)",
-      "Bash(git am:*)",
-      "Bash(git worktree add:*)",
-      "Bash(git worktree remove:*)",
-      "Bash(git branch -D:*)",
-      "Bash(git branch -d:*)",
       "Bash(git tag -d:*)",
       "Bash(git tag -fa:*)",
-      "Bash(gh pr create:*)",
-      "Bash(gh pr merge:*)",
-      "Bash(gh pr close:*)",
-      "Bash(gh pr edit:*)",
-      "Bash(gh issue create:*)",
-      "Bash(gh issue close:*)",
-      "Bash(gh issue edit:*)",
-      "Bash(gh release create:*)",
-      "Bash(gh repo create:*)",
-      "Bash(gh repo delete:*)"
+      "Bash(gh release create:*)"
     ]
   }
 }
