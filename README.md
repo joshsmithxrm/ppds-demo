@@ -52,7 +52,7 @@ You need:
 Until `ppds` 2.0 is released, install its release candidate. This replaces a `ppds` that is already installed as a global tool:
 
 ```powershell
-dotnet tool update --global PPDS.Cli --version 2.0.0-rc.1
+dotnet tool update --global PPDS.Cli --version 2.0.0-rc.2
 ppds --version
 ```
 
