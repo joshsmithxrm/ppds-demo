@@ -7,13 +7,14 @@
       2. Imports the solution and publishes it, when -SolutionZip is given (needed once, in an empty environment).
       3. Builds the plug-in package from this source and deploys it.
       4. Turns on plug-in trace logging for errors, when it is off, so that a refused store leaves a trace.
-      5. Loads the states, cities and ZIP codes, when rows are missing.
-      6. Deletes all stores and loads data/stores.csv, with its wrong addresses.
-      7. Checks that exactly the stores in data/wrong-stores.csv have a wrong address. If not, it loads the ZIP codes
+      5. Removes the Phone column that the Deliver demonstration adds, from the form and from the table.
+      6. Loads the states, cities and ZIP codes, when rows are missing.
+      7. Deletes all stores and loads data/stores.csv, with its wrong addresses.
+      8. Checks that exactly the stores in data/wrong-stores.csv have a wrong address. If not, it loads the ZIP codes
          again, which undoes changes to them, and checks once more.
 
     It never opens a sign-in page and never asks a question: it stops with an error instead.
-    It deletes every row of ppds_storelocation, and no other row.
+    It deletes every row of ppds_storelocation, and no other row, and the column ppds_phone with its values.
 
     Two things reach further than the demo. Trace logging is a setting of the whole environment. With -SolutionZip the
     script publishes every unpublished change in the environment, because ppds can't publish one app on its own.
@@ -139,6 +140,19 @@ $tracing = (Invoke-Ppds plugin-traces settings get --output-format Json | Conver
 if ($tracing -notin 'exception', 'all') {
     Write-Host 'Turning on plug-in trace logging for errors'
     Invoke-Ppds plugin-traces settings set exception
+}
+
+$columns = (Invoke-Ppds metadata attributes ppds_storelocation --output-format Json | ConvertFrom-Json).data.logicalName
+if ('ppds_phone' -in $columns) {
+    Write-Host 'Removing the Phone column'
+    # The column can't be deleted while a form still shows it.
+    $forms = (Invoke-Ppds forms list --entity ppds_storelocation --output-format Json | ConvertFrom-Json).data
+    $form = ($forms | Where-Object formTypeName -EQ 'Main').id
+    $fields = Invoke-Ppds forms get --entity ppds_storelocation --form $form --raw
+    if ("$fields" -match 'datafieldname="ppds_phone"') {
+        Invoke-Ppds forms remove-field --entity ppds_storelocation --form $form --field ppds_phone --solution PPDSDemo --publish
+    }
+    Invoke-Ppds metadata attribute delete --solution PPDSDemo --entity ppds_storelocation --column ppds_phone --force
 }
 
 $zipData = [ordered]@{ ppds_state = 51; ppds_city = 30076; ppds_zipcode = 42366 }
