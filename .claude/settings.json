@@ -61,7 +61,7 @@
     ],
     "ask": [
       "Bash(git tag -d:*)",
-      "Bash(git tag -fa:*)",
+      "Bash(git tag -fa:*)"
     ]
   }
 }
