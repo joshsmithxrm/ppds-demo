@@ -39,8 +39,8 @@ dotnet run --project src/Console/StoreImport -- data/incoming-stores.csv
 After `tools/Setup-Demo.ps1`, the result is:
 
 ```text
-Refused S0651: ... ZIP code 00000 doesn't exist. Check the store's address.
-1000 read, 999 saved, 1 refused
+Refused S0651: ZIP code 00000 doesn't exist. Check the store's address.
+1000 read, 999 saved, 1 refused, 17.9 s
 ```
 
 The exit code is 1, because one store was refused. The environment then holds 1,149 stores. Running it again gives the
