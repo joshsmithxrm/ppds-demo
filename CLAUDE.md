@@ -39,12 +39,11 @@ Tests run in `pr-validate.yml` (`RUN_TESTS`, default true).
 - `tools/Setup-Demo.ps1` sets up an environment and puts it back to its starting point. It deletes every store.
   Files in `data/` are written by `tools/Build-DemoData.cs`; do not hand-edit them.
 - Never commit credentials. `.env.*`, `.mcp.json` and `appsettings.Development.json` are gitignored;
-  copy `.env.example` or `.mcp.example.json`. The console app uses user secrets
-  (id `ppds-dataverse-demo`).
+  copy `.env.example` or `.mcp.example.json`. The store import uses user secrets
+  (id `ppds-demo-store-import`).
 - Schema objects use the `ppds_` prefix.
 - Get an `IPooledClient` per operation with `await using var client = await pool.GetClientAsync()`; never
   keep one in a field. Disposal returns the connection to the pool.
-- Read `client.RecommendedDegreesOfParallelism` rather than hardcoding parallelism; use
-  `IBulkOperationExecutor` for large batches (`CleanGeoDataCommand`).
+- Use `IBulkOperationExecutor` for large batches, as `src/Console/StoreImport` does. It chooses the parallelism.
 
-More detail: `README.md`, and `docs/guides/LOCAL_DEVELOPMENT_GUIDE.md` for the console app's user secrets.
+More detail: `README.md`, and `src/Console/StoreImport/README.md` for its settings.

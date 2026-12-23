@@ -13,7 +13,7 @@ updates:
       - "github-actions"
     open-pull-requests-limit: 5
 
-  # NuGet package updates (plugins, console app, entities)
+  # NuGet package updates (plug-in, tests, store import)
   - package-ecosystem: "nuget"
     directory: "/"
     schedule:

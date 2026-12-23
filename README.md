@@ -26,7 +26,7 @@ A company keeps a list of store locations, and each address must agree with its 
 | `data/` | The ZIP codes, the stores and the list of wrong ones |
 | `notebooks/` | A notebook for VS Code that finds the stores with a wrong address |
 | `tools/` | Set up and reset the demo, extract, check and deploy the plug-in registrations |
-| `src/Console/PPDS.Dataverse.Demo/`, `scratchpad/`, `docs/guides/` | An older console app and its guide. A small program for the SDK demonstration will replace them |
+| `src/Console/StoreImport/` | A C# program that loads a store list from another system with the PPDS.Dataverse package |
 
 ## Build
 
@@ -49,13 +49,10 @@ You need:
 - the [Power Platform CLI](https://aka.ms/PowerPlatformCLI) (`pac`), to pack the solution
 - the PPDS CLI (`ppds`) 2.0 or later
 
-Until `ppds` 2.0 is released, build it from the `main` branch of PPDS. That needs [.NET SDK](https://dotnet.microsoft.com/download/dotnet/10.0) 10.0.115 or a later 10.0.1xx. A higher band, such as 10.0.4xx, builds this demo but not `ppds`. Clone PPDS next to this repository and run its script from its own folder, so that the right SDK is used. The script replaces a `ppds` that is already installed.
+Until `ppds` 2.0 is released, install its release candidate. This replaces a `ppds` that is already installed as a global tool:
 
 ```powershell
-git clone https://github.com/joshsmithxrm/power-platform-developer-suite.git ../power-platform-developer-suite
-Push-Location ../power-platform-developer-suite
-./scripts/Install-LocalCli.ps1
-Pop-Location
+dotnet tool update --global PPDS.Cli --version 2.0.0-rc.1
 ppds --version
 ```
 
@@ -64,16 +61,17 @@ Sign in, pack the solution with its plug-in, and run the setup script:
 ```powershell
 ppds auth create --name ppds-demo-dev --environment https://yourorg.crm.dynamics.com
 
+Remove-Item src/PluginPackages/PPDSDemo.PluginPackage/bin/Release/*.nupkg -ErrorAction Ignore   # a package of another version
 dotnet build PPDSDemo.sln -c Release
 $package = 'solutions/PPDSDemo/src/pluginpackages/ppds_PPDSDemo.PluginPackage/package'
 New-Item $package -ItemType Directory -Force
-Copy-Item src/PluginPackages/PPDSDemo.PluginPackage/bin/Release/ppds_PPDSDemo.PluginPackage.1.0.0.nupkg $package/ppds_PPDSDemo.PluginPackage.nupkg
+Copy-Item src/PluginPackages/PPDSDemo.PluginPackage/bin/Release/ppds_PPDSDemo.PluginPackage.*.nupkg $package/ppds_PPDSDemo.PluginPackage.nupkg
 pac solution pack --zipfile PPDSDemo.zip --folder solutions/PPDSDemo/src --packagetype Unmanaged
 
 ./tools/Setup-Demo.ps1 -ProfileName ppds-demo-dev -Environment https://yourorg.crm.dynamics.com -SolutionZip PPDSDemo.zip
 ```
 
-This took five and a half minutes in an environment that held nothing of the demo. The script imports the solution, deploys the plug-in, and loads the ZIP codes and the stores. It never opens a sign-in page and never asks a question.
+This took five and a half minutes in an environment that held nothing of the demo. The script imports the solution, deploys the plug-in, and loads the ZIP codes and the stores. It never opens a sign-in page.
 
 Two things it does reach the whole environment: it publishes all unpublished changes after the import, and it turns on plug-in trace logging for errors if that is off.
 
