@@ -49,10 +49,10 @@ You need:
 - the [Power Platform CLI](https://aka.ms/PowerPlatformCLI) (`pac`), to pack the solution
 - the PPDS CLI (`ppds`) 2.0 or later
 
-Until `ppds` 2.0 is released, install its release candidate. This replaces a `ppds` that is already installed as a global tool:
+Install `ppds`, or update it if it is already installed as a global tool:
 
 ```powershell
-dotnet tool update --global PPDS.Cli --version 2.0.0-rc.3
+dotnet tool update --global PPDS.Cli
 ppds --version
 ```
 
