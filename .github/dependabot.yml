@@ -25,14 +25,12 @@ updates:
       - "dependencies"
       - "nuget"
     open-pull-requests-limit: 5
-    # Group minor/patch updates to reduce PR noise
+    # One pull request a week. Majors are a decision, so they are not proposed; security updates still are.
     groups:
-      microsoft-sdk:
+      nuget:
         patterns:
-          - "Microsoft.CrmSdk.*"
-          - "Microsoft.PowerPlatform.*"
-      testing:
-        patterns:
-          - "FakeXrmEasy.*"
-          - "MSTest.*"
-          - "Moq"
+          - "*"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"

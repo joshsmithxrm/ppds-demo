@@ -74,7 +74,7 @@ jobs:
 
       - name: Setup .NET SDK
         if: steps.detect.outputs.has-solution == 'true'
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.x'
 
